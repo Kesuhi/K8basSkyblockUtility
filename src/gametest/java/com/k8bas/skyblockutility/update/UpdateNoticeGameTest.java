@@ -6,6 +6,7 @@ import com.k8bas.skyblockutility.ui.notice.Notice;
 import com.k8bas.skyblockutility.ui.notice.Notices;
 import com.k8bas.skyblockutility.ui.render.UiTime;
 import com.k8bas.skyblockutility.util.RuntimeVersions;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sun.net.httpserver.HttpServer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -16,7 +17,6 @@ import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -266,7 +266,7 @@ public class UpdateNoticeGameTest implements FabricClientGameTest {
 		// AC-UPD-13 "Later": Esc and Later download nothing and skip nothing.
 		context.setScreen(screen::get);
 		context.waitTicks(2);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> !(client.gui.screen() instanceof UpdateScreen)), "Esc closes the screen");
 		context.setScreen(screen::get);

@@ -1,5 +1,6 @@
 package com.k8bas.skyblockutility.ui.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -8,8 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** AC-UI-05 [A] (T2.3a): the text field's edit model. */
 class TextEditModelTest {
-	private static final int BACKSPACE = 259, DELETE = 261, RIGHT = 262, LEFT = 263, HOME = 268, END = 269;
-	private static final int A = 65, C = 67, V = 86, X = 88;
+	private static final int BACKSPACE = InputConstants.KEY_BACKSPACE, DELETE = InputConstants.KEY_DELETE,
+			RIGHT = InputConstants.KEY_RIGHT, LEFT = InputConstants.KEY_LEFT, HOME = InputConstants.KEY_HOME, END = InputConstants.KEY_END;
+	private static final int A = InputConstants.KEY_A, C = InputConstants.KEY_C, V = InputConstants.KEY_V,
+			X = InputConstants.KEY_X;
 
 	private final String[] clipboard = {""};
 	private final TextEditModel.Clipboard fakeClipboard = new TextEditModel.Clipboard() {

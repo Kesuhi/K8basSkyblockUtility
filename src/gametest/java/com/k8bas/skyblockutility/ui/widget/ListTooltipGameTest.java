@@ -4,10 +4,10 @@ import com.k8bas.skyblockutility.ui.render.HairlineProbe;
 import com.k8bas.skyblockutility.ui.render.Theme;
 import com.k8bas.skyblockutility.ui.render.TooltipLayout;
 import com.k8bas.skyblockutility.ui.render.UiTime;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -112,14 +112,14 @@ public class ListTooltipGameTest implements FabricClientGameTest {
 					.append(box.height()).append(" in ").append(size[0]).append('x').append(size[1]);
 		}
 		// None while a press is held (it would cover a drag), however long it rests; after the release the delay starts again.
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		try {
 			context.waitTicks(2);
 			check(context.computeOnClient(client -> screen(client).tooltip()) == null, "no tooltip while the button is held");
 			rest(context, 1_000);
 			check(context.computeOnClient(client -> screen(client).tooltip()) == null, "none after a second held");
 		} finally {
-			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTicks(2);
 		}
 		rest(context, 399);
@@ -131,11 +131,11 @@ public class ListTooltipGameTest implements FabricClientGameTest {
 			int[] centre = screen(client).centre(screen(client).corner);
 			return new int[] {centre[0] + 4, centre[1]};
 		});
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		try {
 			rest(context, 100);
 		} finally {
-			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		}
 		// Moved before the next frame, so that frame sees the pointer arrive: only the release's restart holds the tooltip back.
 		context.getInput().setCursorPos(nudged[0], nudged[1]);
@@ -153,12 +153,12 @@ public class ListTooltipGameTest implements FabricClientGameTest {
 		boolean beside = label.x() == labelRight + TooltipLayout.GAP || label.x() + label.width() + TooltipLayout.GAP == ListTooltipTestScreen.LABEL_X;
 		check(beside && label.y() == ListTooltipTestScreen.LABEL_Y, "beside the label: " + label);
 		// A press no widget takes (on the label): none either while it is held.
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		try {
 			rest(context, 1_000);
 			check(context.computeOnClient(client -> screen(client).tooltip()) == null, "none while a press on the label is held");
 		} finally {
-			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTicks(2);
 		}
 		context.getInput().setCursorPos(1, 1);
@@ -182,7 +182,7 @@ public class ListTooltipGameTest implements FabricClientGameTest {
 				}
 				if (state.equals("dragged")) {
 					// Held on the thumb, the pointer moved off it sideways: still dragged, the scroll where it was.
-					context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+					context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 					context.waitTick();
 					move(context, screen -> new int[] {screen.visibleRow(0)[0], screen.thumbCentre()[1]});
 				}
@@ -194,7 +194,7 @@ public class ListTooltipGameTest implements FabricClientGameTest {
 					return new int[] {list.x + list.width, list.y, list.y + list.height, list.y + thumb.offset(), thumb.length()};
 				});
 				if (state.equals("dragged")) {
-					context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+					context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 					context.waitTick();
 				}
 				String problem = ScrollbarProbe.check(shot, "the list's " + state + " scrollbar", s, g[0], g[1], g[2], g[3], g[4], !state.equals("idle"));
@@ -249,10 +249,10 @@ public class ListTooltipGameTest implements FabricClientGameTest {
 		check(context.computeOnClient(client -> screen(client).tooltip()) == null, "the thumb shows no row's tooltip");
 
 		move(context, ListTooltipTestScreen::thumbCentre);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		move(context, screen -> screen.track(1.5));
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		int last = context.computeOnClient(client -> screen(client).list.rows().visible().end() - 1);
 		check(last == ListTooltipTestScreen.ROWS - 1, "the thumb dragged to the bottom shows the last row: " + last);
@@ -359,7 +359,7 @@ public class ListTooltipGameTest implements FabricClientGameTest {
 
 	private static void click(ClientGameTestContext context, Locate where) {
 		move(context, where);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 	}
 

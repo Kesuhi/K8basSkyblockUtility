@@ -1,6 +1,7 @@
 package com.k8bas.skyblockutility.ui.widget;
 
 import com.k8bas.skyblockutility.ui.render.Animated;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,7 +56,7 @@ class SubPixelMotionTest {
 		long[] value = {0};
 		Slider slider = new Slider(SliderModel.ofInt(0, 100, 1), () -> value[0], v -> value[0] = v, () -> { }, Long::toString, () -> { });
 		slider.setBounds(20, 0, 120, 16);
-		assertTrue(slider.press(20 + Slider.KNOB_SIZE / 2.0, 8, 0));
+		assertTrue(slider.press(20 + Slider.KNOB_SIZE / 2.0, 8, InputConstants.MOUSE_BUTTON_LEFT));
 		int halves = 0;
 		for (double mouse = 20 + Slider.KNOB_SIZE / 2.0; mouse <= 140 - Slider.KNOB_SIZE / 2.0; mouse += 0.5) {
 			slider.drag(mouse, 8);

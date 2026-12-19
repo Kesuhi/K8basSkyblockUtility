@@ -1,5 +1,7 @@
 package com.k8bas.skyblockutility.ui.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 /**
  * A single-line text field's text, caret and selection (REQ-UI-06, AC-UI-05), kept apart from drawing
  * so it is unit-tested. Words are separated by spaces. Pasted or typed text keeps only its first line,
@@ -13,9 +15,6 @@ public final class TextEditModel {
 
 		void set(String text);
 	}
-
-	private static final int KEY_A = 65, KEY_C = 67, KEY_V = 86, KEY_X = 88;
-	private static final int KEY_BACKSPACE = 259, KEY_DELETE = 261, KEY_RIGHT = 262, KEY_LEFT = 263, KEY_HOME = 268, KEY_END = 269;
 
 	private final int maxLength;
 	private final Clipboard clipboard;
@@ -166,26 +165,26 @@ public final class TextEditModel {
 	}
 
 	/**
-	 * A key press with its modifiers (GLFW key codes); true if the key was an editing key. {@code ctrl}
+	 * A key press with its modifiers ({@code InputConstants} key codes); true if the key was an editing key. {@code ctrl}
 	 * is the shortcut key (Cmd on macOS), never AltGr; Ctrl+A/C/X/V act only without Shift, as in vanilla.
 	 */
 	public boolean key(int key, boolean ctrl, boolean shift) {
 		boolean shortcut = ctrl && !shift;
 		switch (key) {
-			case KEY_BACKSPACE -> backspace(ctrl);
-			case KEY_DELETE -> delete(ctrl);
-			case KEY_LEFT -> left(shift, ctrl);
-			case KEY_RIGHT -> right(shift, ctrl);
-			case KEY_HOME -> home(shift);
-			case KEY_END -> end(shift);
-			case KEY_A, KEY_C, KEY_X, KEY_V -> {
+			case InputConstants.KEY_BACKSPACE -> backspace(ctrl);
+			case InputConstants.KEY_DELETE -> delete(ctrl);
+			case InputConstants.KEY_LEFT -> left(shift, ctrl);
+			case InputConstants.KEY_RIGHT -> right(shift, ctrl);
+			case InputConstants.KEY_HOME -> home(shift);
+			case InputConstants.KEY_END -> end(shift);
+			case InputConstants.KEY_A, InputConstants.KEY_C, InputConstants.KEY_X, InputConstants.KEY_V -> {
 				if (!shortcut) {
 					return false;
 				}
 				switch (key) {
-					case KEY_A -> selectAll();
-					case KEY_C -> copy();
-					case KEY_X -> cut();
+					case InputConstants.KEY_A -> selectAll();
+					case InputConstants.KEY_C -> copy();
+					case InputConstants.KEY_X -> cut();
 					default -> paste();
 				}
 			}

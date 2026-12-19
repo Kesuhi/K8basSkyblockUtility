@@ -1,6 +1,7 @@
 package com.k8bas.skyblockutility.ui.widget;
 
 import com.k8bas.skyblockutility.ui.render.UiTime;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -49,14 +50,14 @@ class ScrollbarPainterTest {
 		list.setBounds(0, 0, 160, 200);
 		for (int column = 153; column <= 157; column++) {
 			list.setScroll(0);
-			assertTrue(list.press(column + 0.5, 5, 0), "column " + column);
+			assertTrue(list.press(column + 0.5, 5, InputConstants.MOUSE_BUTTON_LEFT), "column " + column);
 			list.drag(column + 0.5, 105);
 			assertTrue(list.rows().scroll() > 0, "column " + column + " grabbed the thumb: " + list.rows().scroll());
 			list.release(column + 0.5, 105);
 		}
 		assertEquals(java.util.List.of(), clicked, "no row was picked");
 		list.setScroll(0);
-		list.press(152.5, 5, 0);
+		list.press(152.5, 5, InputConstants.MOUSE_BUTTON_LEFT);
 		assertEquals(java.util.List.of(0), clicked, "left of the thumb is a row");
 	}
 

@@ -18,11 +18,11 @@ import com.k8bas.skyblockutility.module.npcsearch.NpcTable;
 import com.k8bas.skyblockutility.ui.option.Category;
 import com.k8bas.skyblockutility.ui.option.RuleDatabase;
 import com.k8bas.skyblockutility.ui.widget.Widget;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -220,7 +220,7 @@ public class BundledListsGameTest implements FabricClientGameTest {
 		int[] window = context.computeOnClient(client -> window(gui[0], gui[1]));
 		context.getInput().setCursorPos(window[0], window[1]);
 		context.waitTicks(2);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 	}
 
@@ -268,17 +268,17 @@ public class BundledListsGameTest implements FabricClientGameTest {
 		int[] window = context.computeOnClient(client -> window(button[0], button[1]));
 		context.getInput().setCursorPos(window[0], window[1]);
 		context.waitTicks(2);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> screen(client).overlay()) instanceof DatabasePickerOverlay, "the button opens the picker");
 	}
 
 	private static void closePicker(ClientGameTestContext context) {
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		if (context.computeOnClient(client -> screen(client).overlay()) != null) {
 			// The first Esc may only leave the search field.
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(2);
 		}
 		check(context.computeOnClient(client -> screen(client).overlay()) == null, "the picker closes");

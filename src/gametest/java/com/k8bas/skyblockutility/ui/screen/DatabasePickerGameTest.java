@@ -15,10 +15,10 @@ import com.k8bas.skyblockutility.ui.option.RuleDatabase;
 import com.k8bas.skyblockutility.ui.widget.PointerProbe;
 import com.k8bas.skyblockutility.ui.widget.PointerShape;
 import com.k8bas.skyblockutility.ui.widget.Widget;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -145,7 +145,7 @@ public class DatabasePickerGameTest implements FabricClientGameTest {
 		RuleCardsGameTest.click(context, RuleCardsGameTest.headerPoint(context, "Voidgloom"));
 		RuleCardsGameTest.pickColour(context, rule + "keep.colour", "#123456");
 		RuleCardsGameTest.click(context, RuleCardsGameTest.removeCentre(context, rule + "drop"));
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(!(context.computeOnClient(client -> client.gui.screen()) instanceof ConfigScreen), "Esc closed the settings");
 		context.runOnClient(client -> ConfigManager.flush());
@@ -166,9 +166,9 @@ public class DatabasePickerGameTest implements FabricClientGameTest {
 		context.waitTicks(2);
 		List<String> reopened = context.computeOnClient(client -> picker(client).rows().stream().map(PickerRows.Row::label).toList());
 		check(reopened.equals(List.of("The End", "Special Zealot")), "after the restart the added entry is still gone from the picker: " + reopened);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> screen(client).overlay()) == null, "the picker is closed");
 		LOGGER.info("database picker: folders {}, \"zeal\" found {}, Zealot added and written at once, gone from the picker; its edits, a "
@@ -261,10 +261,10 @@ public class DatabasePickerGameTest implements FabricClientGameTest {
 		context.getInput().setCursorPos(back[0], back[1]);
 		context.waitTicks(2);
 		// The first Esc leaves the search field (REQ-UI-22), the second closes the picker.
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> screen(client).overlay()) != null, "the first Esc only leaves the field");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> screen(client).overlay()) == null, "the second closes the picker");
 		LOGGER.info("database picker: {} NPC rows scrolled from start to end ({} screenshot in between)", total, shots);
@@ -278,7 +278,7 @@ public class DatabasePickerGameTest implements FabricClientGameTest {
 		check(message != null && message.contains("unavailable") && context.computeOnClient(client -> picker(client).rows().isEmpty()),
 				"a failed fetch: the picker says so and offers nothing: " + message);
 		context.takeScreenshot("t2.5c-picker-unavailable");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		LOGGER.info("database picker: a failed fetch shows \"{}\" and nothing to add", message);
 	}
@@ -368,7 +368,7 @@ public class DatabasePickerGameTest implements FabricClientGameTest {
 		int[] window = context.computeOnClient(client -> window(gui[0], gui[1]));
 		context.getInput().setCursorPos(window[0], window[1]);
 		context.waitTicks(2);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 	}
 

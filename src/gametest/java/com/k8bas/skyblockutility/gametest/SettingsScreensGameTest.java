@@ -22,7 +22,6 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.screens.Screen;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -54,7 +53,7 @@ public class SettingsScreensGameTest implements FabricClientGameTest {
 			reservedWordIsNoSearch(context);
 			everyPrefixRunsLocally(context);
 
-			withKeyBound(context, SettingsKeybind.OPEN_SETTINGS_KEY, GLFW.GLFW_KEY_KP_7, () -> {
+			withKeyBound(context, SettingsKeybind.OPEN_SETTINGS_KEY, InputConstants.KEY_NUMPAD7, () -> {
 				context.getInput().pressKey(SettingsKeybind.OPEN_SETTINGS_KEY);
 				waitForTitle(context, SETTINGS_TITLE);
 			});
@@ -84,7 +83,7 @@ public class SettingsScreensGameTest implements FabricClientGameTest {
 		context.getInput().typeChars("/ksu glow");
 		context.waitTicks(2);
 		context.takeScreenshot("t2.5b-chat-typed");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+		context.getInput().pressKey(InputConstants.KEY_RETURN);
 		waitForTitle(context, SETTINGS_TITLE);
 		context.waitTicks(10);
 		String query = context.computeOnClient(client -> ConfigScreensForTests.query(client.gui.screen()));
@@ -101,7 +100,7 @@ public class SettingsScreensGameTest implements FabricClientGameTest {
 		context.waitTicks(2);
 		context.getInput().typeChars("/ksu hud");
 		context.waitTicks(2);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+		context.getInput().pressKey(InputConstants.KEY_RETURN);
 		waitForTitle(context, HudEditorScreen.TITLE);
 		context.waitTicks(10);
 		check(context.computeOnClient(client -> client.gui.screen()) instanceof HudEditorScreen, "/ksu hud from chat opens the HUD editor, and it stays open");
@@ -149,7 +148,7 @@ public class SettingsScreensGameTest implements FabricClientGameTest {
 			client.gui.setScreen(new ConfigScreen(opener[0]));
 		});
 		waitForTitle(context, SETTINGS_TITLE);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> client.gui.screen()) == opener[0], "Esc returns to the opener");
 		context.setScreen(() -> null);
@@ -183,7 +182,7 @@ public class SettingsScreensGameTest implements FabricClientGameTest {
 	private static void toggleKeyFlipsAndSaves(ClientGameTestContext context, Module module) {
 		KeyMapping key = toggleKey(module);
 		boolean before = context.computeOnClient(client -> module.isEnabled());
-		withKeyBound(context, key, GLFW.GLFW_KEY_KP_8, () -> {
+		withKeyBound(context, key, InputConstants.KEY_NUMPAD8, () -> {
 			context.getInput().pressKey(key);
 			context.waitFor(client -> module.isEnabled() != before, 20);
 			int ticks = context.waitFor(client -> savedEnabled(module.id()) == !before, 40);
@@ -246,7 +245,7 @@ public class SettingsScreensGameTest implements FabricClientGameTest {
 
 	/** Esc closes the current screen; the result is the screen with the given title, or none. */
 	private static void closeWithEscape(ClientGameTestContext context, String expectedTitle) {
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		if (expectedTitle == null) {
 			context.waitFor(client -> client.gui.screen() == null);
 		} else {

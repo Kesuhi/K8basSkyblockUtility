@@ -2,6 +2,7 @@ package com.k8bas.skyblockutility.ui.widget;
 
 import com.k8bas.skyblockutility.ui.render.UiClock;
 import com.k8bas.skyblockutility.ui.render.UiTime;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -279,7 +280,7 @@ class SmoothScrollTest {
 		now[0] += 30;
 		int laidOut = area.scroll();
 		assertTrue(laidOut > 0 && laidOut < 120, "gliding: " + laidOut);
-		assertTrue(area.press(298, 2, 0), "a press on the thumb at the top");
+		assertTrue(area.press(298, 2, InputConstants.MOUSE_BUTTON_LEFT), "a press on the thumb at the top");
 		assertEquals(area.target(), area.scroll(), "the glide stopped under the thumb");
 		area.drag(298, 102);
 		assertEquals(area.target(), area.scroll(), "a thumb drag sets both");
@@ -288,7 +289,7 @@ class SmoothScrollTest {
 		assertTrue(area.scroll(150, 100, -3, false), "the wheel during the drag is taken");
 		assertEquals(dragged, area.target(), "and ignored");
 		area.release(298, 102);
-		assertTrue(area.press(298, 195, 0), "a press on the track");
+		assertTrue(area.press(298, 195, InputConstants.MOUSE_BUTTON_LEFT), "a press on the track");
 		assertEquals(area.target(), area.scroll(), "jumps there");
 		assertTrue(area.scroll() > dragged);
 		area.release(298, 195);
@@ -300,7 +301,7 @@ class SmoothScrollTest {
 		list.setBounds(0, 0, 160, 200);
 		list.scroll(50, 100, -5, false);
 		now[0] += 30;
-		assertTrue(list.press(158, 2, 0), "a press on the list's thumb");
+		assertTrue(list.press(158, 2, InputConstants.MOUSE_BUTTON_LEFT), "a press on the list's thumb");
 		list.drag(158, 120);
 		int listDragged = list.rows().scroll();
 		now[0] += 400;
@@ -362,7 +363,7 @@ class SmoothScrollTest {
 		int under = list.rows().rowAt(100);
 		// A moment after that frame: the glide moved on, but the press meets what was laid out (and drawn) then.
 		now[0] += 8;
-		list.press(50, 100, 0);
+		list.press(50, 100, InputConstants.MOUSE_BUTTON_LEFT);
 		assertEquals(List.of(under), clicked, "the row under the pointer");
 		now[0] += 400;
 		assertEquals(laidOut, list.rows().scroll(), "the glide stopped where it was");

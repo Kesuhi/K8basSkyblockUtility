@@ -10,6 +10,7 @@ import com.k8bas.skyblockutility.ui.render.Shapes;
 import com.k8bas.skyblockutility.ui.render.Theme;
 import com.k8bas.skyblockutility.ui.render.UiClock;
 import com.k8bas.skyblockutility.ui.render.UiText;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -88,7 +89,7 @@ public final class Dropdown<E> extends Widget {
 	@Override
 	public boolean press(double mouseX, double mouseY, int button) {
 		// Half scrolled out of view it does not open: its list would have nothing to hang from.
-		if (!enabled || button != 0 || !contains(mouseX, mouseY) || !fullyShowing()) {
+		if (!enabled || button != InputConstants.MOUSE_BUTTON_LEFT || !contains(mouseX, mouseY) || !fullyShowing()) {
 			return false;
 		}
 		list = new OpenList();
@@ -175,9 +176,9 @@ public final class Dropdown<E> extends Widget {
 		@Override
 		public boolean key(int key, boolean ctrl, boolean shift) {
 			switch (key) {
-				case 265 -> model.move(-1);
-				case 264 -> model.move(1);
-				case 257, 335, 32 -> pick(model.highlighted());
+				case InputConstants.KEY_UP -> model.move(-1);
+				case InputConstants.KEY_DOWN -> model.move(1);
+				case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER, InputConstants.KEY_SPACE -> pick(model.highlighted());
 				default -> {
 					return false;
 				}
@@ -262,7 +263,7 @@ public final class Dropdown<E> extends Widget {
 			@Override
 			public boolean press(double mouseX, double mouseY, int button) {
 				grab = -1;
-				if (button != 0 || !contains(mouseX, mouseY)) {
+				if (button != InputConstants.MOUSE_BUTTON_LEFT || !contains(mouseX, mouseY)) {
 					return false;
 				}
 				// The scrollbar (REQ-UI-36): the thumb is dragged, a press on the track puts its middle there.

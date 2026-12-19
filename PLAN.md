@@ -2101,7 +2101,7 @@ bestiary-hud owns the family table (T5.1) and the Bestiary menu parser (T5.2b). 
 
 Your request of 2026-12-19, "Update the mod to minecraft version 26.3", and your answers (R62): target 26.3 exactly, work on the new branch `update/26.3` (from `main` @ `45f3943`, the v1.3.2 merge), upgrade Fabric API, Mod Menu, Render Chest and the Hypixel Mod API, and release the port as v1.3.3+26.3. It runs before Phase 6, which moves to `update/26.3` afterwards. The research is in the researcher notes `reference_mc263_dependency_versions.md` and `reference_mc263_world_text_oit.md` (local, `.claude/`). The 26.3 compile probe of 2026-12-19 found 45 errors in 10 files. The input part also breaks code that still compiles: on 26.3 the left mouse button is 1, not 0. As in Phase 1 (T1.1), the input fix lands on 26.2 first, so the version change has nothing to hide behind.
 
-- [ ] **T8.1 refactor(input): name keys and mouse buttons, no GLFW numbers** (S). On 26.2, before the version change.
+- [x] **T8.1 refactor(input): name keys and mouse buttons, no GLFW numbers** (S). On 26.2, before the version change.
   - Req: REQ-P263-04, REQ-P263-05
   - Written first: a unit source scan of `src/main` and `src/gametest` (`InputLiteralScanTest`, the way `FeatureSendScanTest` scans) that reports:
     - every `org.lwjgl.glfw` import
@@ -2111,6 +2111,18 @@ Your request of 2026-12-19, "Update the mod to minecraft version 26.3", and your
   - Then every site uses `InputConstants.MOUSE_BUTTON_*` and `InputConstants.KEY_*`. On 26.2 these have the same values, so behaviour and pixels stay the same.
   - Accept: AC-P263-04 [A] (red before, green after). On 26.2 the light suite passes: the task edits the input code of most UI classes and their gametests.
   - Files (likely): the `ui/screen/*` and `ui/widget/*` classes with click tests, `Dropdown`, `ConfigScreen`, `HudEditorScreen`, `TextEditModel`, `NavKey.kt`, 17 gametest classes, and the new `InputLiteralScanTest`.
+  - Done (2026-12-19): every key, mouse button and modifier in `src/main`, `src/gametest` and `src/test` is named through `InputConstants` or the event's accessors.
+    - Main code: 21 click tests in `ui/*` (`button != 0` and the like); the right-click tests of `KeybindButton` and `KeyCapture` (`button == 1`, 3 on 26.3); `Dropdown`'s `case 265`, `264` and `257, 335, 32`; `NavKey.kt`'s 13 `when` arms; the private GLFW copies in `TextEditModel` (`KEY_A = 65` … `KEY_END = 269`) and `WidgetScreen.kt` (`KEY_ESCAPE = 256`, `KEY_SPACE = 32`); GLFW's unknown key `-1` (now `InputConstants.UNKNOWN`, 0 on 26.3); the hand-made `MOD_SHIFT = 1` (SDL: 3), now `event.hasShiftDown()`. `ConfigScreen` and `HudEditorScreen` no longer import `org.lwjgl.glfw`.
+    - Gametests: about 260 `GLFW.*` names in 17 classes and `UiReviewMatrixGameTest`'s `press(…, 0)`. Unit tests: 115 calls in 17 classes (`press(x, y, 0)`, `onMouse(3, …)`, `NavKey.of(258, …)`, `key(259, …)`, `TextEditModelTest`'s key copies), which would fail on 26.3.
+    - The mapping was checked with `javap -constants` on both jars: each name exists on 26.2 and 26.3 (`GLFW_KEY_ENTER` → `KEY_RETURN`, `GLFW_KEY_KP_n` → `KEY_NUMPADn`), and each keeps its 26.2 value, so behaviour and pixels are unchanged.
+    - `InputLiteralScanTest` (AC-P263-04 [A]) scans the three source trees without comments and string literals. It reports GLFW references, input values compared with a number, input constants copied as numbers, modifier bits as numbers, number arms in a `switch`/`when` on an input value, and numbers passed to input calls. A self-test holds a probe for each rule and for code that must pass (`case 404` on a status, `BUTTON_HEIGHT = 18`, the HUD editor model's four-argument `press`).
+    Before: the first scan failed on its own assertion with 297 findings on the old code. The review showed it too narrow; the rebuilt scan, run by reflection over a `git archive` export of `4e1300b`, reports 435, among them every site above. After: green.
+    Gametests: the light suite on 26.2 (41 of 43 classes, all but the two CPU-time checks), once on the final code. A light run on the code before the review fixes was green too. Unit tests: 1400, green.
+    - Review: correctness (each value on 26.2 and meaning on 26.3) and the scan against REQ-P263-04 / AC-P263-04, each finding checked in the code, then a short review of the fixes. Confirmed and fixed:
+      - the scan missed number lists in a `case`, `when` arms outside files it took for key handlers (`NavKey.kt`), copied `KEY_*` constants, `key() != -1`, numeric button arguments (`press(…, 0)`), and the unit tests
+      - comment stripping cut code after a `"//"` inside a string, and an unclosed literal would swallow the next line break
+      - `BUTTON_GAP` and the like were flagged as input constants
+    - Not changed: `InputConstants.Type.KEYSYM` (7 uses) is renamed `KEYBOARD` on 26.3, a compile break left to T8.2. Comparisons through a renamed local (`val code = event.key(); code == 256`) and Kotlin `in` ranges are not scanned; no such code exists.
 - [ ] **T8.2 build!: target Minecraft 26.3** (M, deps T8.1).
   - Req: REQ-P263-01, REQ-P263-02, REQ-P263-03, REQ-P263-05, REQ-P263-06, REQ-P263-07, REQ-P263-08, REQ-P263-09
   - `gradle.properties`:

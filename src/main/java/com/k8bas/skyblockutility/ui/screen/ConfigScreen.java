@@ -56,6 +56,7 @@ import com.k8bas.skyblockutility.ui.widget.VirtualList;
 import com.k8bas.skyblockutility.ui.widget.Widget;
 import com.k8bas.skyblockutility.ui.widget.WidgetScreen;
 import com.k8bas.skyblockutility.util.RuntimeVersions;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -64,7 +65,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -721,7 +721,7 @@ public final class ConfigScreen extends WidgetScreen implements SavesOnClose {
 		// On the screen's clock source, as in super, so the search box's caret starts on it too.
 		UiTime previous = UiClock.enter(getTime());
 		try {
-			if (event.key() == GLFW.GLFW_KEY_F && shortcutCtrl(event) && keyboardFocus() == null && overlay() == null && !pressHeld()) {
+			if (event.key() == InputConstants.KEY_F && shortcutCtrl(event) && keyboardFocus() == null && overlay() == null && !pressHeld()) {
 				focus(search);
 				search.model().selectAll();
 				return true;

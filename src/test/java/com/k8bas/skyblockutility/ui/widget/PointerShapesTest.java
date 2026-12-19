@@ -5,6 +5,7 @@ import com.k8bas.skyblockutility.ui.option.Choice;
 import com.k8bas.skyblockutility.ui.option.OptionText;
 import com.k8bas.skyblockutility.ui.render.UiClock;
 import com.k8bas.skyblockutility.ui.render.UiTime;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.junit.jupiter.api.AfterEach;
@@ -56,7 +57,7 @@ class PointerShapesTest {
 		assertEquals(PointerShape.HAND, dropdown.cursorAt(50, 28), "a dropdown");
 		// Half scrolled out of its region a press does not open it, so it lets the widget below decide.
 		dropdown.setClip(new com.k8bas.skyblockutility.ui.render.ClipRect(0, 0, 200, 30));
-		assertTrue(!dropdown.press(50, 25, 0) && host.overlay == null, "half shown, a press does not open it");
+		assertTrue(!dropdown.press(50, 25, InputConstants.MOUSE_BUTTON_LEFT) && host.overlay == null, "half shown, a press does not open it");
 		assertNull(dropdown.cursorAt(50, 25), "so it shows no hand");
 	}
 
@@ -65,7 +66,7 @@ class PointerShapesTest {
 		FakeHost host = new FakeHost();
 		Dropdown<String> dropdown = new Dropdown<>(channel(), host, () -> { });
 		dropdown.setBounds(10, 20, 100, 16);
-		dropdown.press(50, 28, 0);
+		dropdown.press(50, 28, InputConstants.MOUSE_BUTTON_LEFT);
 		assertNotNull(host.overlay);
 		host.overlay.layout(320, 240);
 		Widget rows = host.overlay.widgets().get(0);
@@ -77,13 +78,13 @@ class PointerShapesTest {
 		Dropdown<String> many = new Dropdown<>(Choice.of("t.many", "t.many", new OptionText("Many", "d", "", List.of()), "0",
 				java.util.stream.IntStream.range(0, 30).mapToObj(Integer::toString).toList(), entry -> entry, Binding.of(() -> "0", v -> { })), host, () -> { });
 		many.setBounds(10, 20, 100, 16);
-		many.press(50, 28, 0);
+		many.press(50, 28, InputConstants.MOUSE_BUTTON_LEFT);
 		host.overlay.layout(320, 240);
 		Widget list = host.overlay.widgets().get(0);
 		int thumbX = list.x() + list.width() - 3;
 		int thumbY = list.y() + 6;
 		assertEquals(PointerShape.HAND, list.cursorAt(thumbX, thumbY), "its scrollbar");
-		assertTrue(list.press(thumbX, thumbY, 0));
+		assertTrue(list.press(thumbX, thumbY, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(PointerShape.RESIZE_VERTICAL, list.dragCursor(), "its thumb while dragged");
 		list.release(thumbX, thumbY);
 		assertNull(list.dragCursor(), "released");
@@ -103,7 +104,7 @@ class PointerShapesTest {
 		slider.setBounds(0, 0, 110, 12);
 		assertEquals(PointerShape.HAND, slider.cursorAt(50, 6), "hovered, as the game's own sliders");
 		assertNull(slider.dragCursor(), "not dragged");
-		assertTrue(slider.press(50, 6, 0));
+		assertTrue(slider.press(50, 6, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(PointerShape.RESIZE_HORIZONTAL, slider.dragCursor(), "dragged");
 		slider.release(50, 6);
 		assertNull(slider.dragCursor(), "released");
@@ -111,7 +112,7 @@ class PointerShapesTest {
 		GradientSlider gradient = new GradientSlider(() -> set[0], v -> set[0] = v, step -> step, false);
 		gradient.setBounds(0, 0, 100, 10);
 		assertEquals(PointerShape.HAND, gradient.cursorAt(50, 5), "the colour picker's slider");
-		assertTrue(gradient.press(50, 5, 0));
+		assertTrue(gradient.press(50, 5, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(PointerShape.RESIZE_HORIZONTAL, gradient.dragCursor(), "dragged");
 		gradient.release(50, 5);
 		assertNull(gradient.dragCursor());
@@ -124,7 +125,7 @@ class PointerShapesTest {
 		area.setContentHeight(2000);
 		assertNull(area.cursorAt(100, 100), "the region itself lets the pointer through, as it does presses");
 		assertEquals(PointerShape.HAND, area.cursorAt(298, 2), "its scrollbar");
-		assertTrue(area.press(298, 2, 0));
+		assertTrue(area.press(298, 2, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(PointerShape.RESIZE_VERTICAL, area.dragCursor(), "its thumb while dragged");
 		area.release(298, 2);
 		assertNull(area.dragCursor());
@@ -132,10 +133,10 @@ class PointerShapesTest {
 		list.setBounds(0, 0, 160, 200);
 		assertEquals(PointerShape.HAND, list.cursorAt(50, 5), "a list's row");
 		assertEquals(PointerShape.HAND, list.cursorAt(158, 2), "its scrollbar");
-		assertTrue(list.press(158, 2, 0));
+		assertTrue(list.press(158, 2, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(PointerShape.RESIZE_VERTICAL, list.dragCursor(), "its thumb while dragged");
 		list.release(158, 2);
-		assertTrue(list.press(50, 2, 0));
+		assertTrue(list.press(50, 2, InputConstants.MOUSE_BUTTON_LEFT));
 		assertNull(list.dragCursor(), "a press on a row is no drag");
 	}
 

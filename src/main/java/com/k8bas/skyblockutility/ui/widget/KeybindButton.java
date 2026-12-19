@@ -6,6 +6,7 @@ import com.k8bas.skyblockutility.ui.render.Ellipsis;
 import com.k8bas.skyblockutility.ui.render.Shapes;
 import com.k8bas.skyblockutility.ui.render.Theme;
 import com.k8bas.skyblockutility.ui.render.UiText;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -105,12 +106,12 @@ public final class KeybindButton extends Widget {
 		if (!enabled || !contains(mouseX, mouseY)) {
 			return false;
 		}
-		if (button == 0) {
+		if (button == InputConstants.MOUSE_BUTTON_LEFT) {
 			capture.arm();
 			clickSound.run();
 			return true;
 		}
-		if (button == 1) {
+		if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
 			capture.reset();
 			clickSound.run();
 			return true;

@@ -19,6 +19,7 @@ import com.k8bas.skyblockutility.hud.TextMeasure;
 import com.k8bas.skyblockutility.ui.render.UiTime;
 import com.k8bas.skyblockutility.ui.widget.Button;
 import com.k8bas.skyblockutility.ui.widget.Widget;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -26,7 +27,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.TitleScreen;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -173,7 +173,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		cursor(context, c.x() + c.w() / 2, c.y() + c.h() / 2);
 		int hovered = HairlineProbe.read(context.takeScreenshot("t3.52-editor-hovered")).getRGB(probe[0], probe[1]) & 0xFFFFFF;
 		check(sum(hovered) > sum(before) + 12, "hovered, C is drawn on white at 6 %: " + Integer.toHexString(hovered) + " over " + Integer.toHexString(before));
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		context.getInput().setCursorPos(2, 2);
 		context.waitTicks(2);
@@ -253,7 +253,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		com.k8bas.skyblockutility.ui.widget.PointerProbe.expect(context, empty[0], empty[1], com.k8bas.skyblockutility.ui.widget.PointerShape.DEFAULT,
 				"empty space in the editor");
 		cursor(context, a[0], a[1]);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		try {
 			context.waitTicks(2);
 			com.k8bas.skyblockutility.ui.widget.PointerProbe.check(context, com.k8bas.skyblockutility.ui.widget.PointerShape.MOVE, "a HUD element, grabbed");
@@ -262,7 +262,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 			com.k8bas.skyblockutility.ui.widget.PointerProbe.check(context, com.k8bas.skyblockutility.ui.widget.PointerShape.MOVE,
 					"a HUD element, dragged onto the Save button");
 		} finally {
-			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTicks(2);
 		}
 		check(context.computeOnClient(client -> client.gui.screen()) instanceof HudEditorScreen, "the release over Save did not press it");
@@ -279,7 +279,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		int[] start = {(int) (before.x() + 20), (int) (before.y() + 10)};
 		int saves = context.computeOnClient(client -> ConfigManager.saveRequests());
 		cursor(context, start[0], start[1]);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		for (int i = 1; i <= 100; i++) {
 			cursorExact(context, start[0] + 40.0 * i / 100, start[1] + 25.0 * i / 100);
@@ -288,7 +288,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 			}
 		}
 		context.waitTick();
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		HudRect after = rect(context, A);
 		check(after.x() == before.x() + 40 && after.y() == before.y() + 25, "the drag moved it by (+40, +25): " + before + " -> " + after);
@@ -304,11 +304,11 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		check(scale == 1.3, "three notches up from 1.00: " + scale);
 
 		HudRect beforeNudge = rect(context, A);
-		context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT);
+		context.getInput().pressKey(InputConstants.KEY_RIGHT);
 		context.waitTick();
 		check(rect(context, A).x() == beforeNudge.x() + 1, "an arrow nudges 1 px");
 		context.getInput().holdShift();
-		context.getInput().pressKey(GLFW.GLFW_KEY_DOWN);
+		context.getInput().pressKey(InputConstants.KEY_DOWN);
 		context.getInput().releaseShift();
 		context.waitTick();
 		check(rect(context, A).y() == beforeNudge.y() + 10, "Shift+arrow 10 px");
@@ -316,7 +316,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		HudPosition edited = context.computeOnClient(client -> editor(client).model().positions().get(A));
 		check(context.computeOnClient(client -> ConfigManager.saveRequests()) == saves, "still nothing written");
 
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(!(context.computeOnClient(client -> client.gui.screen()) instanceof HudEditorScreen), "Esc closes it");
 		check(context.computeOnClient(client -> ConfigManager.saveRequests()) == saves + 1, "and writes once");
@@ -336,10 +336,10 @@ public class HudEditorGameTest implements FabricClientGameTest {
 				HudPositions.LIVE.get(B, B_DEFAULT), C, HudPositions.LIVE.get(C, C_DEFAULT)));
 		open(context, null);
 		click(context, centre(rect(context, C)));
-		context.getInput().pressKey(GLFW.GLFW_KEY_LEFT);
+		context.getInput().pressKey(InputConstants.KEY_LEFT);
 		context.getInput().scroll(-1);
 		click(context, centre(rect(context, B)));
-		context.getInput().pressKey(GLFW.GLFW_KEY_DOWN);
+		context.getInput().pressKey(InputConstants.KEY_DOWN);
 		HudPosition bMoved = context.computeOnClient(client -> editor(client).model().positions().get(B));
 		HudPosition cMoved = context.computeOnClient(client -> editor(client).model().positions().get(C));
 		check(!bMoved.equals(stored.get(B)), "B was nudged: " + bMoved);
@@ -474,7 +474,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		double[] grab = {resetAll.x() - 2, resetAll.y() + 9};
 		check(!onAButton(context, grab), "A is grabbed between the buttons");
 		cursor(context, grab[0], grab[1]);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		clock.addAndGet(150);
 		check(cardAlpha(context) == 1F, "a press on A that has not moved it yet leaves the card as it is");
@@ -492,17 +492,17 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		int saveDimmed = dimmedShot.getRGB(savePixel[0], savePixel[1]) & 0xFFFFFF;
 		check(sum(saveDimmed) + 60 < sum(saveFull), "the Save button fades with the card: " + Integer.toHexString(saveDimmed) + " from "
 				+ Integer.toHexString(saveFull));
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		clock.addAndGet(150);
 		float back = cardAlpha(context);
 		check(Math.abs(dimmed - 0.3F) < 1e-4 && back == 1F, "the card at 30 % during the drag, then back: " + dimmed + ", " + back);
 		// EC-HUD-11: A, under the card, can be dragged out of it.
 		cursor(context, grab[0], grab[1]);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		cursor(context, grab[0], grab[1] + 70);
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		HudRect out = rect(context, A);
 		check(out.y() >= card[1] + card[3], "A was dragged out from under the card: " + out);
@@ -522,10 +522,10 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		clock.addAndGet(1_000);
 		HudRect a = rect(context, A);
 		cursor(context, a.x() + 20, a.y() + 10);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		cursor(context, a.x() + 26, a.y() + 10);
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		float atDrag = hintAlpha(context);
 		clock.addAndGet(300);
@@ -549,7 +549,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 			click(context, centre(rect(context, A)));
 			check(hintAlpha(context) == 1F, "a click that only selects keeps the hint");
 			if (byKey) {
-				context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT);
+				context.getInput().pressKey(InputConstants.KEY_RIGHT);
 			} else {
 				cursor(context, centre(rect(context, A))[0], centre(rect(context, A))[1]);
 				context.getInput().scroll(1);
@@ -586,14 +586,14 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		check(!onAButton(context, handle), "its bottom-right handle is off the buttons: " + java.util.Arrays.toString(handle));
 		cursorExact(context, handle[0], handle[1]);
 		context.waitTicks(2);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		check(context.computeOnClient(client -> editor(client).model().scaling()), "the press took the handle");
 		cursorExact(context, handle[0] - 10, handle[1] - 5);
 		context.waitTicks(2);
 		clock.addAndGet(150);
 		float dimmed = cardAlpha(context);
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		clock.addAndGet(150);
 		float back = cardAlpha(context);
@@ -668,7 +668,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 					"the bottom-right handle");
 			cursorExact(context, handles[6], handles[7]);
 			context.waitTicks(2);
-			context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTick();
 			for (int i = 1; i <= 10; i++) {
 				cursorExact(context, handles[6] + 3.0 * i, handles[7] + 1.5 * i);
@@ -683,7 +683,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 					"a handle while it is dragged, away from every handle");
 			cursorExact(context, handles[6] + 30, handles[7] + 15);
 			context.waitTicks(2);
-			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTicks(2);
 			HudRect grown = rect(context, A);
 			check(context.computeOnClient(client -> editor(client).model().positions().get(A).scale()) == 1.5 && grown.x() == before.x()
@@ -694,14 +694,14 @@ public class HudEditorGameTest implements FabricClientGameTest {
 			double[] topLeft = {before.x(), before.y()};
 			cursorExact(context, topLeft[0], topLeft[1]);
 			context.waitTicks(2);
-			context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTick();
 			for (int i = 1; i <= 3; i++) {
 				cursorExact(context, topLeft[0] + 5.0 * i, topLeft[1] + 2.0 * i);
 				context.waitTick();
 			}
 			context.waitTick();
-			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTicks(2);
 			HudRect shrunk = rect(context, A);
 			check(context.computeOnClient(client -> editor(client).model().positions().get(A).scale()) == 0.8
@@ -733,7 +733,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		double startY = Math.floor(a.y() + 10) + 0.5;
 		cursorExact(context, startX, startY);
 		context.waitTicks(2);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		double targetX = startX + (cCentre + 3 - a.w() / 2 - a.x());
 		for (int i = 1; i <= 20; i++) {
@@ -755,7 +755,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		HudRect free = rect(context, A);
 		check(Math.abs(free.x() + free.w() / 2 - (cCentre + 3)) <= 0.5, "with Alt it does not snap: " + free);
 		context.getInput().releaseAlt();
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		click(context, centre(context.computeOnClient(client -> bounds(editor(client).cancelButton()))));
 		check(!(context.computeOnClient(client -> client.gui.screen()) instanceof HudEditorScreen), "Cancel closes it");
@@ -773,7 +773,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		double startY = Math.floor(before.y() + 10) + 0.5;
 		cursorExact(context, startX, startY);
 		context.waitTicks(2);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		// To a left edge of 447: the centre (477) 3 px from the line at 480.
 		double targetX = startX + (447 - before.x());
@@ -805,7 +805,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 				client.getWindow().getGuiScaledHeight())).isEmpty(), "and shows no guide");
 		context.takeScreenshot("t2.9c-snap-alt-off");
 		context.getInput().releaseAlt();
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> editor(client).model().guides(client.getWindow().getGuiScaledWidth(),
 				client.getWindow().getGuiScaledHeight())).isEmpty(), "no guide after the drop");
@@ -842,7 +842,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 
 		open(context, null);
 		click(context, centre(rect(context, A)));
-		context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT);
+		context.getInput().pressKey(InputConstants.KEY_RIGHT);
 		click(context, centre(rect(context, C)));
 		click(context, centre(context.computeOnClient(client -> bounds(editor(client).resetSelectedButton()))));
 		click(context, centre(context.computeOnClient(client -> bounds(editor(client).cancelButton()))));
@@ -852,14 +852,14 @@ public class HudEditorGameTest implements FabricClientGameTest {
 
 		open(context, null);
 		click(context, centre(rect(context, A)));
-		context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_RIGHT);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(malformed.equals(context.computeOnClient(client -> HudPositions.LIVE.raw(B))), "Save leaves an entry it did not change as written");
 
 		open(context, null);
 		click(context, centre(rect(context, A)));
-		context.getInput().pressKey(GLFW.GLFW_KEY_DOWN);
+		context.getInput().pressKey(InputConstants.KEY_DOWN);
 		HudPosition edited = context.computeOnClient(client -> editor(client).model().positions().get(A));
 		int saves = context.computeOnClient(client -> ConfigManager.saveRequests());
 		context.runOnClient(client -> editor(client).saveBeforeShutdown());
@@ -880,7 +880,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		context.runOnClient(client -> client.player.connection.sendCommand("ksu hud"));
 		context.waitForScreen(HudEditorScreen.class);
 		check(context.computeOnClient(client -> editor(client).model().selected()) == null, "/ksu hud opens it with nothing selected");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> client.gui.screen()) == null, "and Esc returns to the game");
 
@@ -890,7 +890,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		pressAction(context, com.k8bas.skyblockutility.ui.option.Category.GENERAL, "hud.edit_layout");
 		check(context.computeOnClient(client -> client.gui.screen()) instanceof HudEditorScreen, "\"Edit HUD layout\" opens it");
 		context.takeScreenshot("t2.8b-editor-from-general");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> client.gui.screen()) == settings, "closing returns to the settings screen");
 		context.setScreen(() -> null);
@@ -906,7 +906,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		String status = context.computeOnClient(client -> editor(client).status());
 		check(status.startsWith("Box A"), "and its name in the status line: " + status);
 		context.takeScreenshot("t2.8b-editor-edit-position");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> client.gui.screen()) == withCard, "closing returns to the settings screen");
 		context.setScreen(() -> null);
@@ -944,7 +944,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 		List<String> drawn = context.computeOnClient(client -> editor(client).drawnLastFrame());
 		check(drawn.equals(List.of(A, B, C)), "with no world every element is drawn: " + drawn);
 		context.takeScreenshot("t2.8-editor-title-screen");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitForScreen(TitleScreen.class);
 		LOGGER.info("hud editor: opened from the title screen with previews, Esc returned to it");
 	}
@@ -986,7 +986,7 @@ public class HudEditorGameTest implements FabricClientGameTest {
 
 	private static void click(ClientGameTestContext context, double[] gui) {
 		cursor(context, gui[0], gui[1]);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 	}
 

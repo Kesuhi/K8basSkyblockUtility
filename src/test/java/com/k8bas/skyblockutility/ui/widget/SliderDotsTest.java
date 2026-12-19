@@ -1,5 +1,6 @@
 package com.k8bas.skyblockutility.ui.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -68,14 +69,14 @@ class SliderDotsTest {
 		Slider slider = new Slider(SliderModel.ofInt(0, 100, 1), () -> value[0], v -> value[0] = v, () -> { }, Long::toString, () -> clicks[0]++);
 		// Track from x 0 to 110: the knob's centre runs from 5 to 105, one value per GUI px.
 		slider.setBounds(0, 0, 110, 12);
-		assertTrue(slider.press(55, 6, 0), "on the knob");
+		assertTrue(slider.press(55, 6, InputConstants.MOUSE_BUTTON_LEFT), "on the knob");
 		slider.release(55, 6);
 		assertEquals(0, clicks[0], "a press and release on the knob that changes nothing: no click");
-		slider.press(55, 6, 0);
+		slider.press(55, 6, InputConstants.MOUSE_BUTTON_LEFT);
 		slider.drag(70, 6);
 		slider.release(70, 6);
 		assertEquals(1, clicks[0], "a drag that changed it: one click");
-		slider.press(20, 6, 0);
+		slider.press(20, 6, InputConstants.MOUSE_BUTTON_LEFT);
 		slider.release(20, 6);
 		assertEquals(2, clicks[0], "a press on the track that moved it: one click");
 		slider.navKey(NavKey.RIGHT, false);
@@ -83,7 +84,7 @@ class SliderDotsTest {
 		assertEquals(2, clicks[0], "the keys: none");
 		// A stored value off the range (120, shown as 100): a drag that ends where it shows changes nothing shown, so no click.
 		value[0] = 120;
-		slider.press(105, 6, 0);
+		slider.press(105, 6, InputConstants.MOUSE_BUTTON_LEFT);
 		slider.drag(95, 6);
 		slider.drag(105, 6);
 		slider.release(105, 6);

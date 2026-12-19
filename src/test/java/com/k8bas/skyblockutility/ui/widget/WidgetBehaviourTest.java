@@ -4,6 +4,7 @@ import com.k8bas.skyblockutility.ui.option.Binding;
 import com.k8bas.skyblockutility.ui.render.IconShapes;
 import com.k8bas.skyblockutility.ui.render.UiClock;
 import com.k8bas.skyblockutility.ui.render.UiTime;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.junit.jupiter.api.Test;
@@ -56,7 +57,7 @@ class WidgetBehaviourTest {
 	@Test
 	void aDragCommitsOnceOnRelease() {
 		Slider slider = slider();
-		assertTrue(slider.press(5, 6, 0));
+		assertTrue(slider.press(5, 6, InputConstants.MOUSE_BUTTON_LEFT));
 		for (int x = 6; x <= 55; x++) {
 			slider.drag(x, 6);
 		}
@@ -65,7 +66,7 @@ class WidgetBehaviourTest {
 		slider.release(55, 6);
 		assertEquals(1, commits[0]);
 		assertEquals(1, sounds[0], "a click sound on release");
-		assertTrue(slider.press(55, 6, 0));
+		assertTrue(slider.press(55, 6, InputConstants.MOUSE_BUTTON_LEFT));
 		slider.release(55, 6);
 		assertEquals(1, commits[0], "a click that changes nothing commits nothing");
 	}
@@ -76,7 +77,7 @@ class WidgetBehaviourTest {
 		Slider slider = slider();
 		value[0] = 50;
 		// The knob's centre is at 5 + 50 = 55: pressed 3 GUI px left of it.
-		assertTrue(slider.press(52, 6, 0));
+		assertTrue(slider.press(52, 6, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(50, value[0], "no jump on the press");
 		slider.drag(72, 6);
 		assertEquals(70, value[0], "20 GUI px further: the knob's centre moved 20 GUI px, to 75, and the value is that place's");
@@ -92,7 +93,7 @@ class WidgetBehaviourTest {
 		slider.setBounds(0, 0, 110, 12);
 		// 37 (a fine step, or a value edited in the file): the knob's centre at 5 + 37 = 42.
 		value[0] = 37;
-		assertTrue(slider.press(42, 6, 0));
+		assertTrue(slider.press(42, 6, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(37, value[0], "not snapped to the step by the press");
 		slider.release(42, 6);
 		assertEquals(37, value[0]);
@@ -106,7 +107,7 @@ class WidgetBehaviourTest {
 		slider.forceHot(true);
 		value[0] = 50;
 		// The knob's centre is at 55 and it is drawn 12 GUI px across: 5.5 GUI px right of the centre is on it.
-		assertTrue(slider.press(60.5, 6, 0));
+		assertTrue(slider.press(60.5, 6, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(50, value[0], "no jump");
 		slider.release(60.5, 6);
 	}
@@ -116,7 +117,7 @@ class WidgetBehaviourTest {
 	void aPressOnTheTrackAwayFromTheKnobJumpsThere() {
 		Slider slider = slider();
 		value[0] = 50;
-		assertTrue(slider.press(85, 6, 0), "30 GUI px right of the knob's centre");
+		assertTrue(slider.press(85, 6, InputConstants.MOUSE_BUTTON_LEFT), "30 GUI px right of the knob's centre");
 		assertEquals(80, value[0], "the knob's centre is under the pointer: 85");
 		slider.drag(90, 6);
 		assertEquals(85, value[0], "and follows it from there");
@@ -138,7 +139,7 @@ class WidgetBehaviourTest {
 			assertTrue(growing > 10F && growing < 12F, "75 ms on: " + growing);
 			now[0] = 150;
 			assertEquals(12F, slider.knobSize(55, 6), 1e-6, "12 GUI px at 150 ms");
-			assertTrue(slider.press(55, 6, 0));
+			assertTrue(slider.press(55, 6, InputConstants.MOUSE_BUTTON_LEFT));
 			now[0] = 400;
 			assertEquals(12F, slider.knobSize(300, 300), 1e-6, "dragged with the pointer far away: still grown");
 			slider.release(300, 300);
@@ -160,12 +161,12 @@ class WidgetBehaviourTest {
 		value[0] = 0;
 		assertEquals(0, slider.knobX(), "its layout at the track's start, as at 10 GUI px");
 		// The grown knob is drawn 1 GUI px past each end of the track; a press there reaches no slider.
-		assertFalse(slider.press(-1, 6, 0), "1 GUI px left of the layout");
+		assertFalse(slider.press(-1, 6, InputConstants.MOUSE_BUTTON_LEFT), "1 GUI px left of the layout");
 		value[0] = 100;
 		assertEquals(100, slider.knobX(), "at the track's end, as at 10 GUI px");
-		assertFalse(slider.press(110, 6, 0), "1 GUI px right of it");
-		assertFalse(slider.press(50, -1, 0), "1 GUI px above it");
-		assertFalse(slider.press(50, 12, 0), "1 GUI px below it");
+		assertFalse(slider.press(110, 6, InputConstants.MOUSE_BUTTON_LEFT), "1 GUI px right of it");
+		assertFalse(slider.press(50, -1, InputConstants.MOUSE_BUTTON_LEFT), "1 GUI px above it");
+		assertFalse(slider.press(50, 12, InputConstants.MOUSE_BUTTON_LEFT), "1 GUI px below it");
 	}
 
 	/** AC-UI-47 [A]: the value label is in the accent colour while dragged, and its normal colour after the release. */
@@ -174,7 +175,7 @@ class WidgetBehaviourTest {
 		com.k8bas.skyblockutility.ui.render.Theme theme = com.k8bas.skyblockutility.ui.render.Theme.of(new com.k8bas.skyblockutility.config.GeneralConfig());
 		Slider slider = slider();
 		assertEquals(com.k8bas.skyblockutility.ui.render.Theme.TEXT_PRIMARY, slider.labelColor(theme), "idle");
-		assertTrue(slider.press(50, 6, 0));
+		assertTrue(slider.press(50, 6, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(theme.accent(), slider.labelColor(theme), "dragged");
 		slider.release(50, 6);
 		assertEquals(com.k8bas.skyblockutility.ui.render.Theme.TEXT_PRIMARY, slider.labelColor(theme), "released");
@@ -184,13 +185,13 @@ class WidgetBehaviourTest {
 	@Test
 	void onlyAPressOnTheTrackStartsADrag() {
 		Slider slider = slider();
-		assertFalse(slider.press(120, 6, 0), "beside the track");
-		assertFalse(slider.press(50, 20, 0), "below it");
-		assertFalse(slider.press(50, 6, 1), "right button");
+		assertFalse(slider.press(120, 6, InputConstants.MOUSE_BUTTON_LEFT), "beside the track");
+		assertFalse(slider.press(50, 20, InputConstants.MOUSE_BUTTON_LEFT), "below it");
+		assertFalse(slider.press(50, 6, InputConstants.MOUSE_BUTTON_RIGHT), "right button");
 		slider.drag(80, 6);
 		assertEquals(0, value[0]);
 		slider.setEnabled(false);
-		assertFalse(slider.press(50, 6, 0), "disabled");
+		assertFalse(slider.press(50, 6, InputConstants.MOUSE_BUTTON_LEFT), "disabled");
 	}
 
 	/**
@@ -210,10 +211,10 @@ class WidgetBehaviourTest {
 		assertEquals(10, value[0]);
 		assertFalse(slider.blocksWheel(), "idle, it does not block the wheel");
 		int knob = slider.knobX() + Slider.KNOB_SIZE / 2;
-		assertTrue(slider.press(knob, 6, 0), "a press on the knob");
+		assertTrue(slider.press(knob, 6, InputConstants.MOUSE_BUTTON_LEFT), "a press on the knob");
 		slider.release(knob, 6);
 		assertFalse(slider.scroll(knob, 6, 3, false), "after a press on the knob: not taken");
-		assertTrue(slider.press(90, 6, 0), "a press on the track");
+		assertTrue(slider.press(90, 6, InputConstants.MOUSE_BUTTON_LEFT), "a press on the track");
 		assertTrue(slider.blocksWheel(), "while dragged, the wheel goes nowhere");
 		long dragged = value[0];
 		assertFalse(slider.scroll(90, 6, 3, false), "during the drag: not taken");
@@ -233,7 +234,7 @@ class WidgetBehaviourTest {
 		value[0] = 200;
 		assertTrue(slider.navKey(NavKey.RIGHT, false));
 		assertEquals(200, value[0], "up from the shown maximum changes nothing");
-		assertTrue(slider.press(105, 6, 0), "on the knob, at the maximum");
+		assertTrue(slider.press(105, 6, InputConstants.MOUSE_BUTTON_LEFT), "on the knob, at the maximum");
 		slider.release(105, 6);
 		assertEquals(200, value[0], "a click on the knob writes nothing");
 		assertEquals(0, commits[0]);
@@ -265,11 +266,11 @@ class WidgetBehaviourTest {
 		TextField field = field("abcdefghijklmnop");
 		field.keepCaretVisible();
 		assertEquals(10, field.scroll(), "the caret at the end is in view: the last 6 characters show");
-		field.model().key(259, false, false);
-		field.model().key(259, false, false);
+		field.model().key(InputConstants.KEY_BACKSPACE, false, false);
+		field.model().key(InputConstants.KEY_BACKSPACE, false, false);
 		field.keepCaretVisible();
 		assertEquals(8, field.scroll(), "deleting from the end scrolls back so the field stays filled");
-		field.model().key(268, false, false);
+		field.model().key(InputConstants.KEY_HOME, false, false);
 		field.keepCaretVisible();
 		assertEquals(0, field.scroll(), "Home shows the start");
 	}
@@ -305,8 +306,8 @@ class WidgetBehaviourTest {
 		field.keepCaretVisible();
 		assertTrue(field.scroll() > 5);
 		field.model().selectAll();
-		field.model().key(259, false, false);
-		assertTrue(field.press(10, 8, 0), "no exception");
+		field.model().key(InputConstants.KEY_BACKSPACE, false, false);
+		assertTrue(field.press(10, 8, InputConstants.MOUSE_BUTTON_LEFT), "no exception");
 		field.drag(20, 8);
 		assertEquals(0, field.model().caret());
 	}
@@ -315,7 +316,7 @@ class WidgetBehaviourTest {
 	void aDragPastTheLeftEdgeSelectsFurtherLeft() {
 		TextField field = field("abcdefghijklmnop");
 		field.keepCaretVisible();
-		assertTrue(field.press(30, 8, 0));
+		assertTrue(field.press(30, 8, InputConstants.MOUSE_BUTTON_LEFT));
 		int before = field.model().caret();
 		field.drag(-5, 8);
 		field.keepCaretVisible();
@@ -329,12 +330,12 @@ class WidgetBehaviourTest {
 		int[] clicks = {0};
 		ToggleSwitch toggle = new ToggleSwitch(Binding.of(() -> on[0], v -> on[0] = v), () -> clicks[0]++, () -> 0L);
 		toggle.setBounds(0, 0, ToggleSwitch.WIDTH, ToggleSwitch.HEIGHT);
-		assertTrue(toggle.press(5, 5, 0));
+		assertTrue(toggle.press(5, 5, InputConstants.MOUSE_BUTTON_LEFT));
 		assertTrue(on[0]);
 		assertEquals(1, clicks[0]);
-		assertFalse(toggle.press(50, 5, 0));
+		assertFalse(toggle.press(50, 5, InputConstants.MOUSE_BUTTON_LEFT));
 		toggle.setEnabled(false);
-		assertFalse(toggle.press(5, 5, 0));
+		assertFalse(toggle.press(5, 5, InputConstants.MOUSE_BUTTON_LEFT));
 		assertTrue(on[0], "a disabled toggle ignores clicks");
 	}
 
@@ -343,11 +344,11 @@ class WidgetBehaviourTest {
 		int[] actions = {0};
 		Button button = new Button("Save", Button.Style.PRIMARY, () -> actions[0]++, () -> { });
 		button.setBounds(0, 0, 60, 18);
-		assertTrue(button.press(10, 5, 0));
+		assertTrue(button.press(10, 5, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(0, actions[0], "nothing on press");
 		button.release(10, 5);
 		assertEquals(1, actions[0]);
-		button.press(10, 5, 0);
+		button.press(10, 5, InputConstants.MOUSE_BUTTON_LEFT);
 		button.release(100, 5);
 		assertEquals(1, actions[0], "released outside: cancelled");
 		button.release(10, 5);

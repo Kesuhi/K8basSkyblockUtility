@@ -27,13 +27,13 @@ import com.k8bas.skyblockutility.ui.widget.PointerShape;
 import com.k8bas.skyblockutility.ui.widget.SavesOnClose;
 import com.k8bas.skyblockutility.ui.widget.Widget;
 import com.k8bas.skyblockutility.ui.widget.WidgetScreen;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -455,23 +455,23 @@ public final class HudEditorScreen extends WidgetScreen implements SavesOnClose 
 		if (overlay() == null) {
 			int step = shift(event) ? 10 : 1;
 			switch (event.key()) {
-				case GLFW.GLFW_KEY_ESCAPE -> {
+				case InputConstants.KEY_ESCAPE -> {
 					onClose();
 					return true;
 				}
-				case GLFW.GLFW_KEY_LEFT -> {
+				case InputConstants.KEY_LEFT -> {
 					nudge(-step, 0);
 					return true;
 				}
-				case GLFW.GLFW_KEY_RIGHT -> {
+				case InputConstants.KEY_RIGHT -> {
 					nudge(step, 0);
 					return true;
 				}
-				case GLFW.GLFW_KEY_UP -> {
+				case InputConstants.KEY_UP -> {
 					nudge(0, -step);
 					return true;
 				}
-				case GLFW.GLFW_KEY_DOWN -> {
+				case InputConstants.KEY_DOWN -> {
 					nudge(0, step);
 					return true;
 				}
@@ -602,7 +602,7 @@ public final class HudEditorScreen extends WidgetScreen implements SavesOnClose 
 
 		@Override
 		public boolean press(double mouseX, double mouseY, int button) {
-			if (button != 0) {
+			if (button != InputConstants.MOUSE_BUTTON_LEFT) {
 				return false;
 			}
 			draggedSincePress = false;

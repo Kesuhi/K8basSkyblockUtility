@@ -35,6 +35,7 @@ import com.k8bas.skyblockutility.ui.widget.Slider;
 import com.k8bas.skyblockutility.ui.widget.SliderModel;
 import com.k8bas.skyblockutility.ui.widget.ToggleSwitch;
 import com.k8bas.skyblockutility.ui.widget.Widget;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -116,7 +117,7 @@ class ConfigPageTest {
 		List<Widget> widgets = page.widgets();
 		for (int i = widgets.size() - 1; i >= 0; i--) {
 			Widget widget = widgets.get(i);
-			if (widget.inClip(x, y) && widget.press(x, y, 0)) {
+			if (widget.inClip(x, y) && widget.press(x, y, InputConstants.MOUSE_BUTTON_LEFT)) {
 				widget.release(x, y);
 				return widget;
 			}

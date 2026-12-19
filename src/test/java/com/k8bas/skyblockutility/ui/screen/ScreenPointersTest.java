@@ -13,6 +13,7 @@ import com.k8bas.skyblockutility.ui.widget.OverlayHost;
 import com.k8bas.skyblockutility.ui.widget.PointerShape;
 import com.k8bas.skyblockutility.ui.widget.ToggleSwitch;
 import com.k8bas.skyblockutility.ui.widget.VirtualList;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -63,7 +64,7 @@ class ScreenPointersTest {
 		double rowX = list.x() + 20;
 		double folderY = list.y() + rowHeight / 2.0;
 		assertEquals(PointerShape.HAND, list.cursorAt(rowX, folderY), "a folder opens or closes on a click");
-		assertTrue(list.press(rowX, folderY, 0));
+		assertTrue(list.press(rowX, folderY, InputConstants.MOUSE_BUTTON_LEFT));
 		list.release(rowX, folderY);
 		picker.layout(640, 480);
 		assertEquals(3, picker.rows().size(), "the folder opened: " + picker.rows());

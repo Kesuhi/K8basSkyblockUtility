@@ -26,7 +26,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import org.joml.Vector2f;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -115,10 +114,10 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 		// Keys under a still pointer: hover row 6, two steps down, Enter picks Entry 8.
 		click(context, screen -> screen.centre(screen.longDropdown));
 		move(context, screen -> screen.visibleRow(screen.longDropdown, 5));
-		context.getInput().pressKey(GLFW.GLFW_KEY_DOWN);
-		context.getInput().pressKey(GLFW.GLFW_KEY_DOWN);
+		context.getInput().pressKey(InputConstants.KEY_DOWN);
+		context.getInput().pressKey(InputConstants.KEY_DOWN);
 		context.waitTick();
-		context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+		context.getInput().pressKey(InputConstants.KEY_RETURN);
 		context.waitTick();
 		String byKeys = context.computeOnClient(client -> screen(client).longValue);
 		check("Entry 8".equals(byKeys), "the arrow keys keep their highlight under a still pointer: " + byKeys);
@@ -144,7 +143,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 		int[] box = context.computeOnClient(client -> screen(client).centre(screen(client).bottomDropdown));
 		context.takeScreenshot("t2.3b-dropdown-near-bottom");
 		check(firstRow[1] < box[1], "near the bottom the list opens upward");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTick();
 		Screen afterEscape = context.computeOnClient(client -> client.gui.screen());
 		check(afterEscape instanceof AdvancedWidgetTestScreen && !((AdvancedWidgetTestScreen) afterEscape).listOpen(),
@@ -161,7 +160,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 
 		click(context, screen -> screen.centre(screen.liveKeybind));
 		check(context.computeOnClient(client -> screen(client).liveKeybind.armed()), "a click arms it");
-		context.getInput().pressKey(GLFW.GLFW_KEY_F7);
+		context.getInput().pressKey(InputConstants.KEY_F7);
 		context.waitTick();
 		String f7 = context.computeOnClient(client -> key.saveString());
 		check("key.keyboard.f7".equals(f7), "F7 binds: " + f7);
@@ -169,18 +168,18 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 
 		// F2 (screenshot) is taken by the game before any screen; the widget stays armed (REQ-UI-14).
 		click(context, screen -> screen.centre(screen.liveKeybind));
-		context.getInput().pressKey(GLFW.GLFW_KEY_F2);
+		context.getInput().pressKey(InputConstants.KEY_F2);
 		context.waitTick();
 		check(context.computeOnClient(client -> screen(client).liveKeybind.armed()), "F2 is not captured; still armed");
 		check("key.keyboard.f7".equals(context.computeOnClient(client -> key.saveString())), "and the binding is unchanged");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTick();
 		check(Keybind.UNBOUND.equals(context.computeOnClient(client -> key.saveString())), "Esc unbinds");
 		check(context.computeOnClient(client -> client.gui.screen()) instanceof AdvancedWidgetTestScreen, "and the screen stays open");
 		check(optionsFile(context).contains(unboundLine), "the unbinding is written too");
 
 		click(context, screen -> screen.centre(screen.liveKeybind));
-		context.getInput().pressKey(GLFW.GLFW_KEY_F8);
+		context.getInput().pressKey(InputConstants.KEY_F8);
 		context.waitTick();
 		click(context, screen -> screen.centre(screen.liveKeybind));
 		click(context, screen -> screen.centre(screen.liveKeybind));
@@ -207,7 +206,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 
 		boolean overlayBefore = context.computeOnClient(client -> client.debugEntries.isOverlayVisible());
 		click(context, screen -> screen.centre(screen.liveKeybind));
-		context.getInput().pressKey(GLFW.GLFW_KEY_F3);
+		context.getInput().pressKey(InputConstants.KEY_F3);
 		context.waitTicks(2);
 		check("key.keyboard.f3".equals(context.computeOnClient(client -> key.saveString())), "F3 binds");
 		check(context.computeOnClient(client -> client.debugEntries.isOverlayVisible()) == overlayBefore, "without toggling the debug overlay");
@@ -233,7 +232,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 				context.getInput().setCursorPos(1, 1);
 				context.waitTicks(2);
 				java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(context.takeScreenshot("t3.22-list-outline-scale-" + scale).toFile());
-				context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+				context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 				context.waitTick();
 				// REQ-UI-33's rule written out, not read from the code under test.
 				int thick = (int) Math.ceil(scale / 2.0);
@@ -268,7 +267,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 				});
 				context.getInput().setCursorPos(box[0], box[1]);
 				context.waitTicks(2);
-				context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+				context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 				context.waitTicks(2);
 				check(context.computeOnClient(client -> screen(client).listOpen()), "scale " + s + ": the long list opened");
 				for (String state : java.util.List.of("idle", "hovered", "dragged")) {
@@ -282,7 +281,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 					context.getInput().setCursorPos(at[0], at[1]);
 					context.waitTicks(2);
 					if (state.equals("dragged")) {
-						context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+						context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 						context.waitTick();
 						check(context.computeOnClient(client -> screen(client).listOpen()), "scale " + s + ": a press on the thumb grabs it and picks no entry");
 						int[] off = context.computeOnClient(client -> windowPoint(g[5] + 20, g[3] + g[4] / 2));
@@ -299,14 +298,14 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 						context.getInput().setCursorPos(down[0], down[1]);
 						context.waitTicks(2);
 						int top = context.computeOnClient(client -> screen(client).longDropdown.openThumb()[0]);
-						context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+						context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 						context.waitTicks(2);
 						check(top > g[3], "scale " + s + ": dragging the thumb scrolls the list: its top " + g[3] + " -> " + top);
 						check(context.computeOnClient(client -> screen(client).listOpen()), "scale " + s + ": and leaves it open");
 					}
 					check(problem.isEmpty(), problem);
 				}
-				context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+				context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 				context.waitTicks(2);
 			}
 		} finally {
@@ -356,7 +355,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 		int rowY = rows[1] + Dropdown.LIST_PADDING + selected * Dropdown.ROW_HEIGHT;
 		String check = IconProbe.check(open, IconShapes.Icon.CHECK, rows[0] + rows[2] - 15, rowY + (Dropdown.ROW_HEIGHT - 8) / 2, 8, scale,
 				Theme.current().accent());
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTick();
 		check(check.isEmpty(), "the open list's check mark: " + check);
 	}
@@ -404,7 +403,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 		// Typed and saved: applies once, with one commit.
 		click(context, screen -> screen.centre(screen.picker().hexField()));
 		context.getInput().holdControl();
-		context.getInput().pressKey(GLFW.GLFW_KEY_A);
+		context.getInput().pressKey(InputConstants.KEY_A);
 		context.getInput().releaseControl();
 		context.getInput().typeChars("#GG1234");
 		context.waitTick();
@@ -420,7 +419,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 		int outline = pixel(invalidShot, fieldTop);
 		check(outline == (Theme.ERROR & 0xFFFFFF), "the invalid field has the error outline: " + Integer.toHexString(outline));
 		context.getInput().holdControl();
-		context.getInput().pressKey(GLFW.GLFW_KEY_A);
+		context.getInput().pressKey(InputConstants.KEY_A);
 		context.getInput().releaseControl();
 		context.getInput().typeChars("#1A2B3C");
 		context.waitTick();
@@ -440,12 +439,12 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 		check(!context.computeOnClient(client -> screen(client).listOpen()), "Cancel closes the picker");
 		click(context, screen -> screen.centre(screen.ruleSwatch));
 		check(!context.computeOnClient(client -> screen(client).picker().state().changed()), "a picker opened again starts from the stored colour");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTick();
 		// Esc as well, and the screen stays open behind the modal.
 		click(context, screen -> screen.centre(screen.ruleSwatch));
 		click(context, screen -> screen.wheelPoint(-0.6));
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTick();
 		check(!context.computeOnClient(client -> screen(client).listOpen()), "Esc closes the picker");
 		check(context.computeOnClient(client -> screen(client).ruleColour) == 0x1A2B3C, "without applying");
@@ -459,7 +458,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 		int dark = context.computeOnClient(client -> screen(client).picker().state().color());
 		check(dark == 0, "brightness dragged past the left end gives black: " + Integer.toHexString(dark));
 		move(context, screen -> screen.point(screen.picker().brightnessSlider(), 1.5, 0.5));
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		float hue = context.computeOnClient(client -> screen(client).picker().state().hsv().h());
 		float saturation = context.computeOnClient(client -> screen(client).picker().state().hsv().s());
@@ -471,7 +470,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 		// AC-UI-51 (T3.41): a brightness drag over 60 frames bakes no wheel texture; the wheel shows each brightness's colours.
 		int bakes = context.computeOnClient(client -> WheelTexture.bakesForTests());
 		move(context, screen -> screen.point(screen.picker().brightnessSlider(), 0.95, 0.5));
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		java.util.Set<Float> values = new java.util.HashSet<>();
 		for (int frame = 1; frame <= 60; frame++) {
@@ -484,13 +483,13 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 		check(values.size() >= 50, "the drag changed the brightness on most of its 60 frames: " + values.size() + " values");
 		float dimmed = context.computeOnClient(client -> screen(client).picker().state().hsv().v());
 		wheelIsBakedForTheScale(context, context.takeScreenshot("t3.41-wheel-dimmed"), 2);
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		int baked = context.computeOnClient(client -> WheelTexture.bakesForTests()) - bakes;
 		LOGGER.info("brightness drag over 60 frames to {}: the wheel was baked {} times", dimmed, baked);
 		check(dimmed > 0.2F && dimmed < 0.5F, "the drag dimmed the picker to about 0.35: " + dimmed);
 		check(baked == 0, "a brightness drag over 60 frames baked the wheel " + baked + " times; it is baked once, at full brightness");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTick();
 
 		// R27: eight digits on a colour without alpha drop the alpha. The click into the field selects all.
@@ -520,7 +519,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 		int preset = context.computeOnClient(client -> screen(client).picker().state().color());
 		String presetHex = context.computeOnClient(client -> screen(client).picker().hexField().model().text());
 		check(preset == 0xFF5555 && "#FF5555".equals(presetHex), "preset 12 picks red: " + Integer.toHexString(preset) + ", " + presetHex);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTick();
 
 		// Alpha: only where stored; dragged to 0 and saved keeps the colour; typed key by key keeps its alpha.
@@ -578,7 +577,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 		}
 		context.runOnClient(client -> client.options.guiScale().set(2));
 		context.waitTicks(3);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTick();
 		// AC-UI-38 (REQ-UI-37, T3.28): 3 notches each way over the brightness and the alpha slider leave both values.
 		click(context, screen -> screen.centre(screen.alphaSwatch));
@@ -595,7 +594,7 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 		float alphaAfter = context.computeOnClient(client -> screen(client).picker().state().alpha());
 		check(pickerAfter == pickerBefore && alphaAfter == alphaBefore, "the wheel over the brightness and alpha sliders leaves them: "
 				+ Integer.toHexString(pickerBefore) + " -> " + Integer.toHexString(pickerAfter) + ", alpha " + alphaBefore + " -> " + alphaAfter);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTick();
 		LOGGER.info("colour picker: #GG1234 marked, #1A2B3C saved with one commit, the wheel then Cancel and Esc applied nothing, brightness "
 				+ "to 0 and back kept hue and saturation, #80FF0000 dropped its alpha, an invalid hex saved the last valid colour, a preset "
@@ -605,11 +604,11 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 	/** Presses at one point and moves to another; releases there if asked. */
 	private static void drag(ClientGameTestContext context, Locate from, Locate to, boolean release) {
 		move(context, from);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		move(context, to);
 		if (release) {
-			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTick();
 		}
 	}
@@ -626,13 +625,13 @@ public class AdvancedWidgetsGameTest implements FabricClientGameTest {
 
 	private static void click(ClientGameTestContext context, Locate where) {
 		move(context, where);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 	}
 
 	private static void rightClick(ClientGameTestContext context, Locate where) {
 		move(context, where);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
 		context.waitTick();
 	}
 

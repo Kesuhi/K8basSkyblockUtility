@@ -17,10 +17,10 @@ import com.k8bas.skyblockutility.ui.widget.Slider;
 import com.k8bas.skyblockutility.ui.widget.TextField;
 import com.k8bas.skyblockutility.ui.widget.ToggleSwitch;
 import com.k8bas.skyblockutility.ui.widget.Widget;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -54,7 +54,7 @@ public class KeyboardNavGameTest implements FabricClientGameTest {
 			keybind(context);
 			colourPicker(context);
 			aClickMovesTheFocus(context);
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(2);
 		} finally {
 			context.runOnClient(client -> {
@@ -79,13 +79,13 @@ public class KeyboardNavGameTest implements FabricClientGameTest {
 	/** Nothing has the focus on a fresh screen, so an Enter (held over from the chat that opened it) does nothing. */
 	private static void nothingFocusedAtFirst(ClientGameTestContext context) {
 		check(context.computeOnClient(client -> screen(client).navFocus()) == null, "no focus at first");
-		key(context, GLFW.GLFW_KEY_ENTER);
+		key(context, InputConstants.KEY_RETURN);
 		check(context.computeOnClient(client -> screen(client).overlay() == null && screen(client).keyboardFocus() == null
 				&& screen(client).selected() == Category.GENERAL), "Enter does nothing without a focus");
 	}
 
 	private static void sidebarAndSearch(ClientGameTestContext context) {
-		key(context, GLFW.GLFW_KEY_TAB);
+		key(context, InputConstants.KEY_TAB);
 		check(context.computeOnClient(client -> screen(client).navFocus() == screen(client).tabs()), "Tab: the sidebar");
 		Path shot = context.takeScreenshot("t2.9b-focus-sidebar");
 		int[] ringTop = context.computeOnClient(client -> {
@@ -100,28 +100,28 @@ public class KeyboardNavGameTest implements FabricClientGameTest {
 		int ring = HairlineProbe.run(HairlineProbe.read(shot), ringTop[0] * ringScale, ringTop[1] * ringScale, 0, 1, Theme.current().accent());
 		check(ring == ringScale, "the focus ring is 1 GUI px, " + ringScale + " physical px: " + ring);
 
-		key(context, GLFW.GLFW_KEY_DOWN);
+		key(context, InputConstants.KEY_DOWN);
 		check(context.computeOnClient(client -> screen(client).selected()) == Category.HIGHLIGHTS, "Down: the next category");
-		key(context, GLFW.GLFW_KEY_UP);
+		key(context, InputConstants.KEY_UP);
 		check(context.computeOnClient(client -> screen(client).selected()) == Category.GENERAL, "Up: back");
 
 		// AC-UI-07 by keyboard: Tab into the search box, type, and the hit's category shows.
-		key(context, GLFW.GLFW_KEY_TAB);
+		key(context, InputConstants.KEY_TAB);
 		check(context.computeOnClient(client -> screen(client).keyboardFocus() == screen(client).search()), "Tab: the search box takes the keyboard");
 		context.getInput().typeChars("range");
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> screen(client).selected()) == Category.HIGHLIGHTS, "the search shows Mob scan range");
-		key(context, GLFW.GLFW_KEY_TAB);
+		key(context, InputConstants.KEY_TAB);
 		check(context.computeOnClient(client -> screen(client).navFocus() instanceof Slider && screen(client).keyboardFocus() == null),
 				"Tab leaves the box for the slider");
 		int saves = context.computeOnClient(client -> ConfigManager.saveRequests());
-		key(context, GLFW.GLFW_KEY_RIGHT);
+		key(context, InputConstants.KEY_RIGHT);
 		check(context.computeOnClient(client -> ConfigManager.general().mobScanRangeBlocks) == 65, "Right: one step up");
-		key(context, GLFW.GLFW_KEY_LEFT);
+		key(context, InputConstants.KEY_LEFT);
 		check(context.computeOnClient(client -> ConfigManager.general().mobScanRangeBlocks) == 64, "Left: one step down");
 		check(context.computeOnClient(client -> ConfigManager.saveRequests()) == saves, "live, written when the screen closes");
 		// Not typing: one Esc closes the screen (the keyboard focus is no Esc step of its own) and writes once.
-		key(context, GLFW.GLFW_KEY_ESCAPE);
+		key(context, InputConstants.KEY_ESCAPE);
 		check(!(context.computeOnClient(client -> client.gui.screen()) instanceof ConfigScreen), "Esc closes the screen");
 		check(context.computeOnClient(client -> ConfigManager.saveRequests()) == saves + 1, "and writes once");
 	}
@@ -134,7 +134,7 @@ public class KeyboardNavGameTest implements FabricClientGameTest {
 		boolean scrolled = false;
 		int stops = 0;
 		for (int i = 0; i < 40; i++) {
-			key(context, GLFW.GLFW_KEY_TAB);
+			key(context, InputConstants.KEY_TAB);
 			Widget focused = context.computeOnClient(client -> screen(client).navFocus());
 			if (focused == null) {
 				continue;
@@ -154,7 +154,7 @@ public class KeyboardNavGameTest implements FabricClientGameTest {
 		check(scrolled, "the page scrolled to show a control below the fold");
 		check(context.computeOnClient(client -> screen(client).navFocus() == screen(client).tabs()), "Tab wraps back to the sidebar after " + stops);
 		context.getInput().holdShift();
-		key(context, GLFW.GLFW_KEY_TAB);
+		key(context, InputConstants.KEY_TAB);
 		context.getInput().releaseShift();
 		check(context.computeOnClient(client -> screen(client).navFocus() != screen(client).tabs()
 				&& screen(client).page().rowOf(screen(client).navFocus()) != null), "Shift+Tab from the sidebar: the page's last control");
@@ -171,10 +171,10 @@ public class KeyboardNavGameTest implements FabricClientGameTest {
 		context.waitTicks(2);
 		tabUntil(context, widget -> widget instanceof ToggleSwitch, "the Mob Highlighter switch");
 		boolean before = context.computeOnClient(client -> ((ToggleSwitch) screen(client).navFocus()).value());
-		key(context, GLFW.GLFW_KEY_SPACE);
+		key(context, InputConstants.KEY_SPACE);
 		check(context.computeOnClient(client -> ((ToggleSwitch) screen(client).navFocus()).value()) != before, "Space flips it");
 		check(context.computeOnClient(client -> screen(client).search().model().text()).isEmpty(), "no space typed anywhere");
-		key(context, GLFW.GLFW_KEY_ENTER);
+		key(context, InputConstants.KEY_RETURN);
 		check(context.computeOnClient(client -> ((ToggleSwitch) screen(client).navFocus()).value()) == before, "Enter flips it back");
 	}
 
@@ -185,17 +185,17 @@ public class KeyboardNavGameTest implements FabricClientGameTest {
 		tabUntil(context, widget -> widget instanceof Dropdown<?>, "the notice position dropdown");
 		Widget box = context.computeOnClient(client -> screen(client).navFocus());
 		Object before = context.computeOnClient(client -> shownChoice(screen(client)));
-		key(context, GLFW.GLFW_KEY_ENTER);
+		key(context, InputConstants.KEY_RETURN);
 		check(context.computeOnClient(client -> screen(client).overlay()) != null, "Enter opens the list");
-		key(context, GLFW.GLFW_KEY_DOWN);
-		key(context, GLFW.GLFW_KEY_ENTER);
+		key(context, InputConstants.KEY_DOWN);
+		key(context, InputConstants.KEY_RETURN);
 		Object picked = context.computeOnClient(client -> shownChoice(screen(client)));
 		check(!Objects.equals(picked, before), "Down, Enter picks the next: " + before + " -> " + picked);
 		check(context.computeOnClient(client -> screen(client).overlay() == null && screen(client).navFocus() == box), "closed, the box has the focus again");
-		key(context, GLFW.GLFW_KEY_UP);
+		key(context, InputConstants.KEY_UP);
 		check(Objects.equals(context.computeOnClient(client -> shownChoice(screen(client))), before), "Up on the closed box picks at once");
-		key(context, GLFW.GLFW_KEY_ENTER);
-		key(context, GLFW.GLFW_KEY_ESCAPE);
+		key(context, InputConstants.KEY_RETURN);
+		key(context, InputConstants.KEY_ESCAPE);
 		check(context.computeOnClient(client -> screen(client).overlay() == null), "Esc closes the list");
 		check(context.computeOnClient(client -> client.gui.screen()) instanceof ConfigScreen, "and only the list");
 		check(Objects.equals(context.computeOnClient(client -> shownChoice(screen(client))), before), "unchanged");
@@ -204,21 +204,21 @@ public class KeyboardNavGameTest implements FabricClientGameTest {
 	/** Enter arms the capture, the next key binds (REQ-UI-14), Delete resets to the default (unbound). */
 	private static void keybind(ClientGameTestContext context) {
 		tabUntil(context, widget -> widget instanceof KeybindButton, "the Open settings key");
-		key(context, GLFW.GLFW_KEY_ENTER);
+		key(context, InputConstants.KEY_RETURN);
 		check(context.computeOnClient(client -> screen(client).keyboardFocus() instanceof KeybindButton button && button.capturesKeys()),
 				"Enter arms the capture");
-		key(context, GLFW.GLFW_KEY_F7);
+		key(context, InputConstants.KEY_F7);
 		check(context.computeOnClient(client -> screen(client).keyboardFocus() == null), "F7 bound it and disarmed");
 		String bound = context.computeOnClient(client -> boundKey(client));
 		check(bound.equals("key.keyboard.f7"), "bound to F7: " + bound);
-		key(context, GLFW.GLFW_KEY_DELETE);
+		key(context, InputConstants.KEY_DELETE);
 		String reset = context.computeOnClient(client -> boundKey(client));
 		check(reset.equals(Keybind.UNBOUND), "Delete resets it to its default, unbound: " + reset);
 		// The Esc order (REQ-UI-14): armed, Esc unbinds and disarms; the screen stays open.
-		key(context, GLFW.GLFW_KEY_ENTER);
-		key(context, GLFW.GLFW_KEY_F7);
-		key(context, GLFW.GLFW_KEY_ENTER);
-		key(context, GLFW.GLFW_KEY_ESCAPE);
+		key(context, InputConstants.KEY_RETURN);
+		key(context, InputConstants.KEY_F7);
+		key(context, InputConstants.KEY_RETURN);
+		key(context, InputConstants.KEY_ESCAPE);
 		check(context.computeOnClient(client -> boundKey(client)).equals(Keybind.UNBOUND), "Esc on the armed capture unbinds");
 		check(context.computeOnClient(client -> client.gui.screen()) instanceof ConfigScreen && context.computeOnClient(client -> screen(client).keyboardFocus() == null),
 				"disarmed, and the screen is still open");
@@ -231,14 +231,14 @@ public class KeyboardNavGameTest implements FabricClientGameTest {
 		tabUntil(context, widget -> widget instanceof ColorSwatch, "the accent swatch");
 		Widget swatch = context.computeOnClient(client -> screen(client).navFocus());
 		Integer accent = context.computeOnClient(client -> ConfigManager.general().accentColor);
-		key(context, GLFW.GLFW_KEY_ENTER);
+		key(context, InputConstants.KEY_RETURN);
 		check(context.computeOnClient(client -> screen(client).overlay() != null && screen(client).overlay().modal()), "Enter opens the picker");
-		key(context, GLFW.GLFW_KEY_TAB);
+		key(context, InputConstants.KEY_TAB);
 		check(context.computeOnClient(client -> screen(client).keyboardFocus() instanceof TextField), "Tab: the hex field");
 		Widget first = context.computeOnClient(client -> screen(client).navFocus());
 		boolean back = false;
 		for (int i = 0; i < 25 && !back; i++) {
-			key(context, GLFW.GLFW_KEY_TAB);
+			key(context, InputConstants.KEY_TAB);
 			Widget now = context.computeOnClient(client -> screen(client).navFocus());
 			check(context.computeOnClient(client -> screen(client).overlay().widgets().contains(now)), "Tab stays in the picker");
 			back = now == first;
@@ -247,10 +247,10 @@ public class KeyboardNavGameTest implements FabricClientGameTest {
 		// A different colour typed into the hex field (Tab selected its text), then Esc twice.
 		context.getInput().typeChars("#FF5252");
 		context.waitTicks(2);
-		key(context, GLFW.GLFW_KEY_ESCAPE);
+		key(context, InputConstants.KEY_ESCAPE);
 		check(context.computeOnClient(client -> screen(client).keyboardFocus() == null && screen(client).overlay() != null),
 				"Esc leaves the hex field, the picker stays");
-		key(context, GLFW.GLFW_KEY_ESCAPE);
+		key(context, InputConstants.KEY_ESCAPE);
 		check(context.computeOnClient(client -> screen(client).overlay() == null), "Esc closes the picker");
 		check(context.computeOnClient(client -> screen(client).navFocus()) == swatch, "the swatch has the focus again");
 		check(Objects.equals(context.computeOnClient(client -> ConfigManager.general().accentColor), accent), "nothing saved");
@@ -265,10 +265,10 @@ public class KeyboardNavGameTest implements FabricClientGameTest {
 		int[] window = context.computeOnClient(client -> window(point[0], point[1]));
 		context.getInput().setCursorPos(window[0], window[1]);
 		context.waitTicks(1);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> screen(client).navFocus() == screen(client).search()), "the clicked search box has the focus");
-		key(context, GLFW.GLFW_KEY_TAB);
+		key(context, InputConstants.KEY_TAB);
 		Option firstOnPage = context.computeOnClient(client -> screen(client).page().page().rows().stream()
 				.filter(row -> row instanceof ConfigLayout.OptionRow).map(row -> ((ConfigLayout.OptionRow) row).option()).findFirst().orElseThrow());
 		check(context.computeOnClient(client -> screen(client).navFocus() == screen(client).page().control(firstOnPage)),
@@ -300,7 +300,7 @@ public class KeyboardNavGameTest implements FabricClientGameTest {
 
 	private static void tabUntil(ClientGameTestContext context, Predicate<Widget> wanted, String what) {
 		for (int i = 0; i < 40; i++) {
-			key(context, GLFW.GLFW_KEY_TAB);
+			key(context, InputConstants.KEY_TAB);
 			if (context.computeOnClient(client -> wanted.test(screen(client).navFocus()))) {
 				return;
 			}

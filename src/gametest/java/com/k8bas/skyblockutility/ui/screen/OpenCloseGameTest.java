@@ -17,7 +17,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -62,7 +61,7 @@ public class OpenCloseGameTest implements FabricClientGameTest {
 				ConfigManager.general().mobScanRangeBlocks = 200;
 				// AC-UI-30 (R46): Smooth corners never picked, so its key is absent from the file.
 				ConfigManager.general().smoothCorners = null;
-				int[] glfw = {GLFW.GLFW_KEY_KP_1, GLFW.GLFW_KEY_KP_2, GLFW.GLFW_KEY_KP_3};
+				int[] glfw = {InputConstants.KEY_NUMPAD1, InputConstants.KEY_NUMPAD2, InputConstants.KEY_NUMPAD3};
 				for (int i = 0; i < keys.size(); i++) {
 					keys.get(i).setKey(InputConstants.Type.KEYSYM.getOrCreate(glfw[i]));
 				}
@@ -84,7 +83,7 @@ public class OpenCloseGameTest implements FabricClientGameTest {
 				context.runOnClient(client -> ((ConfigScreen) client.gui.screen()).select(category));
 				context.waitTicks(2);
 			}
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(2);
 			check(!(context.computeOnClient(client -> client.gui.screen()) instanceof ConfigScreen), "Esc closed the screen");
 			context.runOnClient(client -> {
