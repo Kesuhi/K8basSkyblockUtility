@@ -2164,6 +2164,7 @@ Your request of 2026-12-19, "Update the mod to minecraft version 26.3", and your
     - Not changed: `HotspotModule.hidesParticle` now runs inside vanilla's `try`/`catch`; an exception there would be logged by vanilla and stop that packet's particles. With Improved Transparency on, rings use vanilla's OIT pipelines, not the mod's own pipeline; Iris turns the option off while a shaderpack runs, so the Iris path is unchanged.
 
 **Checkpoint G8:**
+- Skipped (2026-12-19) on your word "Skip the checks": the uninterrupted `all` run, `build-each-commit.sh`, the checkpoint review, tier D and the field check do not run for v1.3.3. What stands instead is T8.2's gate: every gametest class green on 26.3 over two runs, and its review. The push still waits for your "push", and T8.3 follows.
 - [ ] tests green:
   - [A] every unit test
   - one uninterrupted `all` run on 26.3 on the final code, with your game closed (AC-P263-05 [C], AC-P263-06); its entrypoint count equals the `*GameTest` classes
