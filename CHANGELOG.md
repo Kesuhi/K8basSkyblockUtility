@@ -6,11 +6,13 @@ All notable changes to K8bas Skyblock Utility are listed here. The format follow
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-19
+
 ### Changed
 
 - Ported to Minecraft 26.3.
-- The minimum versions are now Fabric API 0.170.0, Render Chest 2.0.0 and Hypixel Mod API 1.0.3.
-- Waypoint labels that show through blocks are drawn with name tags, nearest last, so a nearer name tag can cover them.
+- The minimum versions are now Fabric API 0.170.0 and Hypixel Mod API 1.0.3; the bundled Render Chest is 2.0.0.
+- Labels that show through blocks (waypoints, corpse spots) sort with name tags by distance, at most 10 blocks for a label, so a nearer name tag can cover them.
 
 ### Removed
 

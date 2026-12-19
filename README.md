@@ -1,6 +1,6 @@
 # **K8bas Skyblock Utility**
 
-A client-side **Hypixel SkyBlock** mod for Minecraft 26.2 (Fabric), developed by Kesuhi.
+A client-side **Hypixel SkyBlock** mod for Minecraft 26.3 (Fabric), developed by Kesuhi.
 
 ---
 
@@ -44,9 +44,10 @@ A client-side **Hypixel SkyBlock** mod for Minecraft 26.2 (Fabric), developed by
 
 ---
 
-**Requires** Minecraft 26.2, Java 25, Fabric Loader 0.19.5+, Fabric API, Fabric Language Kotlin and the
-Hypixel Mod API. Mod Menu and [Caxton](https://modrinth.com/mod/caxton) (sharper text) are optional. Get the jar
-from [Releases](https://github.com/Kesuhi/K8basSkyblockUtility/releases/latest); 1.0.1 was the last 26.1 build.
+**Requires** Minecraft 26.3, Java 25, Fabric Loader 0.19.5+, Fabric API 0.170.0+, Fabric Language Kotlin and the
+Hypixel Mod API 1.0.3+. Mod Menu and [Caxton](https://modrinth.com/mod/caxton) (sharper text) are optional. Get the
+jar from [Releases](https://github.com/Kesuhi/K8basSkyblockUtility/releases/latest); 1.3.2 was the last 26.2 build
+and 1.0.1 the last 26.1 build.
 
 **License** CC0-1.0. Bundles Render Chest (Apache-2.0) and data from NotEnoughUpdates-REPO, SkyHanni-REPO,
 meowdding-repo (MIT) and ShaftUtils (CC0-1.0); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Thanks to

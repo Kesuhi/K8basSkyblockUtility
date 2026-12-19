@@ -2180,13 +2180,18 @@ Your request of 2026-12-19, "Update the mod to minecraft version 26.3", and your
 
 **Release 1.3.3 [decided R62].** After Checkpoint G8, the port ships as v1.3.3+26.3 in the v1.3.2 flow (REQ-REL-14): a release PR `update/26.3` → `main`, then tag, draft, checks, tier D boot and publish, as `RELEASING.md` says. Pushing, merging and shipping each need your word when the time comes. The number is your choice; SemVer would number a new Minecraft target 1.4.0 (REQ-REL-06). The 26.2 line ends at v1.3.2. The updater keeps 26.2 players on it (REQ-P263-09).
 
-- [ ] **T8.3 docs(release): README, CHANGELOG, mod description and version for v1.3.3** (S, deps Checkpoint G8).
+- [x] **T8.3 docs(release): README, CHANGELOG, mod description and version for v1.3.3** (S, deps Checkpoint G8).
   - `[Unreleased]` becomes `## [1.3.3] - YYYY-MM-DD` (the planned publish day): the release notes word for word, within the lint rules of `RELEASING.md` [decided R51].
   - The README names Minecraft 26.3 and the new requirements. `RELEASING.md`'s tier D step names the 26.3 mod-set copy. `mod_version=1.3.3`.
   - Every README and CHANGELOG claim is checked against the code.
   - Req: REQ-REL-14, REQ-REL-01, REQ-REL-02, REQ-REL-05, REQ-REL-06, REQ-P263-08, REQ-P263-09
   - Accept: AC-REL-01 and AC-REL-02 (README and the `[1.3.3]` release body) for what 1.3.3 ships; AC-REL-04 (`changelog-lint.sh --require 1.3.3` and `--extract 1.3.3` pass); AC-REL-05 with 1.3.3 (`1.3.3+26.3` in `fabric.mod.json` and the jar name, `1.3.3` in the CHANGELOG heading); AC-P263-08 (CHANGELOG part).
   - Files (likely): `README.md`, `CHANGELOG.md`, `RELEASING.md`, `gradle.properties`, `src/main/resources/fabric.mod.json`.
+  - Done (2026-12-19): `mod_version=1.3.3`, so the jar is `k8bas_skyblock_utility-1.3.3+26.3.jar` with `version` `1.3.3+26.3` and `~26.3` (`fabric.mod.json` takes the version from the build; the mod description names no Minecraft version and stays). `[Unreleased]` became `## [1.3.3] - 2026-12-19` (the planned publish day; fixed through a PR if publishing moves).
+    - README: Minecraft 26.3, Fabric API 0.170.0+ and Hypixel Mod API 1.0.3+, and 1.3.2 as the last 26.2 build. RELEASING: the release PR, author and privacy steps on `update/26.3`, `~26.3` from v1.3.3, the release check's range taken from `minecraft_version`, and the tier D boot with the 26.3 mod set. Historical release records stay as written.
+    - AC-P263-08 with R51: the CHANGELOG keeps one short bullet per change, without a reason line. The label sorting change is listed. Left out: label backgrounds under alpha 26 (no label of the mod has one) and the Ctrl shortcuts on other keyboard layouts (the mod behaves as on 26.2; only vanilla's own fields changed).
+    - Checked: `changelog-lint.sh`, `--require 1.3.3` and `--extract 1.3.3` pass; `check-forbidden.sh` clean; `./gradlew build` green with `ReleaseArtifactTest` (AC-REL-05) on the 1.3.3 jar; the README's version claims against `gradle.properties`, the jar's `fabric.mod.json` and the `v1.3.2` and `v1.0.1` tags. No gametest ran: only the version string changed, and you asked for fewer runs.
+    - Review: README and CHANGELOG claims against the code, and the release rules, each finding checked in the code. Confirmed and fixed: the label sorting bullet left out corpse spot labels and the 10-block pull of see-through labels; Render Chest is bundled, not installed; RELEASING's PR steps still used `main..update/26.2` and the dry run a `+26.2` jar.
 - [ ] **T8.4 chore(release): intermediate PR `update/26.3` → `main` for v1.3.3** (S, deps T8.3). As T5.5, following "Before opening a release PR" in `RELEASING.md`:
   - every commit since the last per-commit build builds alone, with conforming subjects and the co-author line (AC-XC-05); only noreply addresses (AC-XC-12)
   - `scripts/privacy-scan.sh --range origin/main..update/26.3 --body build/pr-body.md` is clean, and the diff and the body are checked by hand

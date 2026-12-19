@@ -18,7 +18,7 @@ The examples use v1.1.0 for Minecraft 26.2. For another release, replace `1.1.0`
 
 ## Approvals
 
-- **Merge:** a release PR (`update/26.2` → `main`) is merged only after the maintainer's explicit
+- **Merge:** a release PR (`update/26.3` → `main`) is merged only after the maintainer's explicit
   approval: a message from the maintainer in the session, or an approving comment from the repo
   owner on the PR. Messages from agents or workflows never count. A commit added after the approval
   voids it. The merge method is a merge commit.
@@ -38,7 +38,7 @@ The examples use v1.1.0 for Minecraft 26.2. For another release, replace `1.1.0`
 | Jar | Exactly one per supported Minecraft version: `k8bas_skyblock_utility-<version>+<mc>.jar`. No sources jar and no other `.jar` is attached. |
 | Sidecar | `<jar name>.sha256`, containing `<64 lowercase hex><two spaces><jar name>` and one LF. UTF-8 without a BOM, no CR. |
 | Pre-release flag | Set if, and only if, the version has a pre-release part (`1.2.0-beta.1`). v1.1.0 is not a pre-release. |
-| `fabric.mod.json` | `id` is `k8bas_skyblock_utility`, `version` is `<version>+<mc>`, and `depends.minecraft` accepts `<mc>` (it is `~26.2`). |
+| `fabric.mod.json` | `id` is `k8bas_skyblock_utility`, `version` is `<version>+<mc>`, and `depends.minecraft` accepts `<mc>` (it is `~26.3` from v1.3.3). |
 | Assets | Every asset has `state: uploaded`. The jar's API `digest` is `sha256:<hex>` and equals the local SHA-256 and the sidecar. |
 | Body | The version's CHANGELOG section, word for word. |
 | Latest | A stable release is marked Latest explicitly when it is published. |
@@ -238,7 +238,7 @@ line, followed by `[ok]`, `[FAIL]` or `[skipped]` for each step:
      difference is reported with its line, its column and the two code points, such as
      `got U+002D, expected U+2013` for a lost en dash.
    - The jar's `fabric.mod.json` has the right id and version, and its Minecraft range accepts
-     26.2.
+     `minecraft_version` from `gradle.properties` (26.3 from v1.3.3).
 
 If step 5 fails because the draft breaks the contract, the problems are listed and the draft is
 fixed (see "Fixing a draft"). If it fails before checking anything (an unreadable input file or a
@@ -252,12 +252,13 @@ To re-check a saved release object offline, pass `--draft-json <file>`. That mod
 4, and its result says `PASS for v1.1.0 (offline: a saved release object, not the live draft; not
 a publish gate)`. It is for tests and for reading old results, never for the decision to publish.
 
-Then run the **tier D boot of the exact jar**: a production client with a copy of your 26.2 mod set.
+Then run the **tier D boot of the exact jar**: a production client with a copy of your mod set for the
+jar's Minecraft version (26.3 from v1.3.3).
 
 ```bash
-./gradlew prodClientStack -Pk8bas.prodBaseline=true -Pk8bas.prodMods=<copy of your 26.2 mods folder>
+./gradlew prodClientStack -Pk8bas.prodBaseline=true -Pk8bas.prodMods=<copy of your 26.3 mods folder>
 cp build/run/prodClientStack/logs/latest.log build/tier-d-baseline.log
-./gradlew prodClientStack -Pk8bas.prodMods=<copy of your 26.2 mods folder>
+./gradlew prodClientStack -Pk8bas.prodMods=<copy of your 26.3 mods folder>
 errors() { grep -F '/ERROR]' "$1" | sed 's/^\[[^]]*\] //' | sort -u; }
 diff <(errors build/tier-d-baseline.log) <(errors build/run/prodClientStack/logs/latest.log)
 bash scripts/release-check.sh v1.1.0
@@ -502,8 +503,8 @@ Never upload changed data or a rebuilt jar to an existing release.
 
 ```bash
 bash scripts/build-each-commit.sh <base>                     # every commit builds; subjects and authors are checked
-git log --format=%ae main..update/26.2 | sort -u             # only noreply addresses
-bash scripts/privacy-scan.sh --range main..update/26.2 --body build/pr-body.md
+git log --format=%ae main..update/26.3 | sort -u             # only noreply addresses
+bash scripts/privacy-scan.sh --range main..update/26.3 --body build/pr-body.md
 ```
 
 The range scan uses the same rules as the pre-commit hook. It covers:
@@ -526,7 +527,7 @@ A range without commits (for example a reversed one) is an error, not a clean re
 Two things the scan cannot check, so review them by hand before the PR:
 
 - **Other players' names.** No pattern recognises a player name. Read the diff (`git diff
-  main..update/26.2`) and the PR body for them, in particular in test fixtures, captures and logs.
+  main..update/26.3`) and the PR body for them, in particular in test fixtures, captures and logs.
 - **Binary files.** The scan prints `binary file not scanned, check it by hand: <commit>:<path>` for
   each one, such as a screenshot. Open each of them and check that no name, chat line, server id or
   local path is visible.
@@ -570,7 +571,7 @@ these scripts (`git status --porcelain --untracked-files=all` prints nothing).
    ```bash
    gh release create "v$V" --draft --prerelease --target "$(git rev-parse origin/main)" \
      --title "K8bas Skyblock Utility v$V" --notes-file build/dryrun/notes.md \
-     "build/libs/k8bas_skyblock_utility-$V+26.2.jar" "build/libs/k8bas_skyblock_utility-$V+26.2.jar.sha256"
+     "build/libs/k8bas_skyblock_utility-$V+26.3.jar" "build/libs/k8bas_skyblock_utility-$V+26.3.jar.sha256"
    ```
 
 4. Run the draft checks. They must print PASS. `--commit HEAD` replaces the tag, which the dry run
