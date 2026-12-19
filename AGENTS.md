@@ -12,15 +12,15 @@ code tasks carry a "Done" note with a nested "Review" line (see T3.15–T3.17); 
 `RELEASING.md` is the release procedure. Read the parts a task names before changing anything; SPEC is large, so
 search it by id.
 
-## Where the work stands (2026-10-17)
+## Where the work stands (2026-12-19)
 
-- Branch `update/26.2`. v1.3.0 is released (tag `v1.3.0` on the merge commit `2f1a105` on `main`, PR #4); the
-  UI review (Phase 3u with R47) and Checkpoints G3v and G3ur are done.
-- Current phase: **Phase 4, the auto-updater on GitHub Releases** (PLAN.md, "Phase 4"). **Next: T4.1**, then the
-  tasks in order. Its research (updater study, 1.0.x audit, helper-swap design) is in
-  `.claude/agent-memory/researcher/scratchpad-2026-10-16/research-updater.md`; read it before researching again.
-- Commit on `update/26.2` itself (`git branch --show-current`). If you were started in a worktree or on another
-  branch, ask before committing: the scan and build ranges are `main..update/26.2`.
+- Branch `update/26.3` (R62), made from `main` at the v1.3.2 merge `45f3943` (PR #9, tag `v1.3.2`). `update/26.2`
+  is finished: the 26.2 line ends at v1.3.2.
+- Current phase: **Phase 8, the port to Minecraft 26.3, released as v1.3.3+26.3** (PLAN.md, "Phase 8"). **Next:
+  T8.1** (on 26.2), then T8.2. Its research is in `.claude/agent-memory/researcher/reference_mc263_dependency_versions.md`
+  and `reference_mc263_world_text_oit.md` (with `downloads-2026-12-19/`); read them before researching again.
+- Commit on `update/26.3` itself (`git branch --show-current`). If you were started in a worktree or on another
+  branch, ask before committing: the scan and build ranges are `main..update/26.3`.
 ## How work is done
 
 - Test-driven, one task at a time: read the task's Req/Accept ids in SPEC, write the failing test first and record
@@ -126,8 +126,8 @@ search it by id.
 ./gradlew prodClientStack -Pk8bas.prodMods=<dir>   # tier D boot; ask the maintainer for the mod-set copy, never commit the path
 bash scripts/changelog-lint.sh          # CHANGELOG layout
 bash scripts/check-forbidden.sh         # forbidden wording, packet cancelling, direct GL, banned hosts
-bash scripts/privacy-scan.sh --range main..update/26.2 --body build/pr-body.md
-bash scripts/build-each-commit.sh 2f1a105   # every commit since the v1.3.0 merge builds alone (before a push or PR)
+bash scripts/privacy-scan.sh --range main..update/26.3 --body build/pr-body.md
+bash scripts/build-each-commit.sh 45f3943   # every commit since the v1.3.2 merge builds alone (before a push or PR)
 ```
 
 A Codex backend on Windows usually gets PowerShell; call Git Bash explicitly, with single quotes inside so PowerShell

@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | **Approved on 2026-10-01**, together with `SPEC.md`. All decisions are made (D-1–D-29 and the spec questions R1–R17 as recommended, except R10 = b; the D-17 captures moved to G1; R18 and R19 decided after the G1 review; R20–R24 decided after the G1 smoke, R25 after T3.4 and R26–R35 during Phases 2 and 3, see SPEC §12.3; R35 runs G3 before T3.9b–f; R36 records the G3 field results; R37 drops the drill re-equip fix, T3.7; R38 leaves the four invisible-by-design mobs out of the bundled mob table; R39 counted corpse keys in sacks too (D-7 changed, T3.2b); R40 reinstates the possible corpse spots, T3.3a and T3.3, which R22 had dropped, and adds T3.3b and T3.3c; R41 records the second G3 field session: a key only in the sack does not open a corpse, so D-7 is restored with a sack reminder (R39 replaced, T3.2b rescoped), Hypixel's hotspot particles are hidden on the client (T3.6c), and the ding hint is made concrete from your capture (T3.3b); R42 drops the Rare Drop Odds feature: T3.9b–f are dropped, and the built T3.9a, T3.9g and T3.9h are removed from the code; R43 records the third G3 session: the ding hint moves to a HUD element (T3.3d), and the sack reminder gets a "[Take out k]" button that runs one `/getfromsacks` command per click (T3.2d; P5 amended); R44 records the fourth G3 session (the "Corpse ding" HUD element, the "[Take out k]" button and the privacy check pass) and rules out corpse spots by the Organ Donor ding's silence (T3.3e); R45, after Phase 3 and the G3 push, releases the Phase 3 changes as v1.2.1 (T3.11–T3.13, Checkpoint G3r; a PATCH number by your choice, although the changes add features) and puts a UI review, released as 1.3.0, before Phase 4 (Phase 3u, T3.14); R46 records your answers to the UI review proposal and writes its spec (SPEC REQ-UI-27–REQ-UI-47) and tasks (T3.15–T3.37, Checkpoint G3u, the 1.3.0 release T3.38–T3.40 and Checkpoint G3ur), approved by you on 2026-10-15, before the first Phase 3u code commit). R47 (2026-10-17, after Checkpoint G3u, your request to finish the UI rework) adds the review's open items and its later candidates to 1.3.0 as T3.41–T3.56 with Checkpoint G3v and the docs task T3.57, before the release PR of T3.39 is merged; approved by you on 2026-10-17, before the first R47 code commit. R48 (2026-10-18, after T4.1) releases Phase 4 as v1.3.1 (T4.6–T4.8 and Checkpoint G4r after Checkpoint G4) and holds the Phase 4 commits on this machine until G4's push. R51 (2026-10-18) cuts every release section of the CHANGELOG, the published ones included, to short change and fix bullets (T4.6, T7.1, T7.1b). R58 (2026-10-18, during Phase 5) corrects ten bestiary families whose bracket or cap NEU-REPO gets wrong (T5.1c). R59 (2026-10-19) sets the Bestiary HUD's defaults: Arabic tiers, preset line orders, auto-follow, hide maxed ON (T5.2e, T5.3). R60 (2026-10-23, your request after G5) puts the Bestiary Tracker's line toggles into one checklist, a new UI control (T5.3c). R61 (2026-10-24, your request after G5) releases Phase 5 as v1.3.2 (T5.4–T5.6 and Checkpoint G5r after Checkpoint G5). **Every active task in §7 names the SPEC requirement ids it implements (`Req:`) and the acceptance criteria it proves (`Accept:`).** The dropped tasks T3.7 and T3.9a–T3.9h keep their ids as `Was Req:` / `Was Accept:`. Work follows §7 in order; ticked boxes mark finished tasks. The optimizer is Phase 6 and the release Phase 7; the data schema draft is in `docs/sbxp/` (§10). |
+| Status | **Approved on 2026-10-01**, together with `SPEC.md`. All decisions are made (D-1–D-29 and the spec questions R1–R17 as recommended, except R10 = b; the D-17 captures moved to G1; R18 and R19 decided after the G1 review; R20–R24 decided after the G1 smoke, R25 after T3.4 and R26–R35 during Phases 2 and 3, see SPEC §12.3; R35 runs G3 before T3.9b–f; R36 records the G3 field results; R37 drops the drill re-equip fix, T3.7; R38 leaves the four invisible-by-design mobs out of the bundled mob table; R39 counted corpse keys in sacks too (D-7 changed, T3.2b); R40 reinstates the possible corpse spots, T3.3a and T3.3, which R22 had dropped, and adds T3.3b and T3.3c; R41 records the second G3 field session: a key only in the sack does not open a corpse, so D-7 is restored with a sack reminder (R39 replaced, T3.2b rescoped), Hypixel's hotspot particles are hidden on the client (T3.6c), and the ding hint is made concrete from your capture (T3.3b); R42 drops the Rare Drop Odds feature: T3.9b–f are dropped, and the built T3.9a, T3.9g and T3.9h are removed from the code; R43 records the third G3 session: the ding hint moves to a HUD element (T3.3d), and the sack reminder gets a "[Take out k]" button that runs one `/getfromsacks` command per click (T3.2d; P5 amended); R44 records the fourth G3 session (the "Corpse ding" HUD element, the "[Take out k]" button and the privacy check pass) and rules out corpse spots by the Organ Donor ding's silence (T3.3e); R45, after Phase 3 and the G3 push, releases the Phase 3 changes as v1.2.1 (T3.11–T3.13, Checkpoint G3r; a PATCH number by your choice, although the changes add features) and puts a UI review, released as 1.3.0, before Phase 4 (Phase 3u, T3.14); R46 records your answers to the UI review proposal and writes its spec (SPEC REQ-UI-27–REQ-UI-47) and tasks (T3.15–T3.37, Checkpoint G3u, the 1.3.0 release T3.38–T3.40 and Checkpoint G3ur), approved by you on 2026-10-15, before the first Phase 3u code commit). R47 (2026-10-17, after Checkpoint G3u, your request to finish the UI rework) adds the review's open items and its later candidates to 1.3.0 as T3.41–T3.56 with Checkpoint G3v and the docs task T3.57, before the release PR of T3.39 is merged; approved by you on 2026-10-17, before the first R47 code commit. R48 (2026-10-18, after T4.1) releases Phase 4 as v1.3.1 (T4.6–T4.8 and Checkpoint G4r after Checkpoint G4) and holds the Phase 4 commits on this machine until G4's push. R51 (2026-10-18) cuts every release section of the CHANGELOG, the published ones included, to short change and fix bullets (T4.6, T7.1, T7.1b). R58 (2026-10-18, during Phase 5) corrects ten bestiary families whose bracket or cap NEU-REPO gets wrong (T5.1c). R59 (2026-10-19) sets the Bestiary HUD's defaults: Arabic tiers, preset line orders, auto-follow, hide maxed ON (T5.2e, T5.3). R60 (2026-10-23, your request after G5) puts the Bestiary Tracker's line toggles into one checklist, a new UI control (T5.3c). R61 (2026-10-24, your request after G5) releases Phase 5 as v1.3.2 (T5.4–T5.6 and Checkpoint G5r after Checkpoint G5). R62 (2026-12-19, your request) ports the mod to Minecraft 26.3 on `update/26.3` and releases it as v1.3.3+26.3 (Phase 8: T8.1–T8.5, Checkpoints G8 and G8r), before Phase 6. **Every active task in §7 names the SPEC requirement ids it implements (`Req:`) and the acceptance criteria it proves (`Accept:`).** The dropped tasks T3.7 and T3.9a–T3.9h keep their ids as `Was Req:` / `Was Accept:`. Work follows §7 in order; ticked boxes mark finished tasks. The optimizer is Phase 6 and the release Phase 7; the data schema draft is in `docs/sbxp/` (§10). |
 | Date | 2026-10-01 |
-| Branch | `update/26.2` (from `main` @ `bc0f2f6`, v1.0.1) |
+| Branch | `update/26.2` (from `main` @ `bc0f2f6`, v1.0.1); from R62 `update/26.3` (from `main` @ `45f3943`, the v1.3.2 merge) |
 | Baseline | `./gradlew build` on `main` is green (26.1.2) |
 | How this plan was made | All 40 Java source files and the build files were read. A throwaway 26.2 compile probe was built in a scratch copy outside the repo. 26.1.2 and 26.2 were compared with `javap`. Reference mods, Hypixel rules and game data were researched. A separate review pass checked the plan for brief coverage, facts and quality. |
 
@@ -241,6 +241,7 @@ Phase 0 seams + tests + dev runtime (on 26.1.2)
                ─► corners & shadows ─► feedback (cursors, tooltips, hover, slider) ─► screenshot matrix ─► [G3u]
                ─► release 1.3.0 via PR to main ─► [G3ur]
  ─► Phase 4 updater ─► [G4]  ─► Phase 5 bestiary HUD ─► [G5]
+ ─► Phase 8 port to 26.3 on update/26.3 [R62]: input names on 26.2 ─► version change ─► [G8] ─► release 1.3.3+26.3 ─► [G8r]
  ─► Phase 6 SkyBlock XP Optimizer: calculator core ─► data tool + reference tables ─► task table + research
                ─► prices ─► progress detection ─► planner ─► table UI + screen ─► HUD ─► update skill ─► [G6]
  ─► Phase 7 docs, version, PR ─► your approval ─► merge ─► tag + GitHub release ─► [G7]
@@ -2095,6 +2096,90 @@ bestiary-hud owns the family table (T5.1) and the Bestiary menu parser (T5.2b). 
 
 **Checkpoint G5r:**
 - [ ] v1.3.2 is public and marked Latest; `main` and its README match the release
+
+### Phase 8 — Port to Minecraft 26.3, released as 1.3.3 [decided R62]
+
+Your request of 2026-12-19, "Update the mod to minecraft version 26.3", and your answers (R62): target 26.3 exactly, work on the new branch `update/26.3` (from `main` @ `45f3943`, the v1.3.2 merge), upgrade Fabric API, Mod Menu, Render Chest and the Hypixel Mod API, and release the port as v1.3.3+26.3. It runs before Phase 6, which moves to `update/26.3` afterwards. The research is in the researcher notes `reference_mc263_dependency_versions.md` and `reference_mc263_world_text_oit.md` (local, `.claude/`). The 26.3 compile probe of 2026-12-19 found 45 errors in 10 files. The input part also breaks code that still compiles: on 26.3 the left mouse button is 1, not 0. As in Phase 1 (T1.1), the input fix lands on 26.2 first, so the version change has nothing to hide behind.
+
+- [ ] **T8.1 refactor(input): name keys and mouse buttons, no GLFW numbers** (S). On 26.2, before the version change.
+  - Req: REQ-P263-04, REQ-P263-05
+  - Written first: a unit source scan of `src/main` and `src/gametest` (`InputLiteralScanTest`, the way `FeatureSendScanTest` scans) that reports:
+    - every `org.lwjgl.glfw` import
+    - every mouse button compared, switched on or put into a `MouseButtonInfo` as a number literal (`button != 0`, `new MouseButtonInfo(0, …)`)
+    - every key compared or switched on as a raw number (`case 265`)
+  - Its red on the current code: about 23 button tests in 20 `ui/*` files, `Dropdown`'s `case 265` / `case 264`, and about 260 `GLFW.*` uses in 17 gametest classes.
+  - Then every site uses `InputConstants.MOUSE_BUTTON_*` and `InputConstants.KEY_*`. On 26.2 these have the same values, so behaviour and pixels stay the same.
+  - Accept: AC-P263-04 [A] (red before, green after). On 26.2 the light suite passes: the task edits the input code of most UI classes and their gametests.
+  - Files (likely): the `ui/screen/*` and `ui/widget/*` classes with click tests, `Dropdown`, `ConfigScreen`, `HudEditorScreen`, `TextEditModel`, `NavKey.kt`, 17 gametest classes, and the new `InputLiteralScanTest`.
+- [ ] **T8.2 build!: target Minecraft 26.3** (M, deps T8.1).
+  - Req: REQ-P263-01, REQ-P263-02, REQ-P263-03, REQ-P263-05, REQ-P263-06, REQ-P263-07, REQ-P263-08, REQ-P263-09
+  - `gradle.properties`:
+    - Minecraft 26.3, Fabric API 0.170.0+26.3, Mod Menu 21.0.3, Render Chest 2.0.0+26.3
+    - Hypixel Mod API library 1.0.3 and glue `1.0.3+build.1+mc26.1`
+    - unchanged: Loader 0.19.5, Loom 1.17.21, Gradle 9.5.1, Kotlin 2.4.20 with Fabric Language Kotlin 1.14.1
+  - `fabric.mod.json`: `minecraft ~26.3`, `fabric-api >=0.170.0`, `render-chest >=2.0.0`, `hypixel-mod-api >=1.0.3`.
+  - `THIRD_PARTY_NOTICES.md`: the Render Chest version and its nested jar name.
+  - The probe's API breaks, each checked with `javap` on the 26.3 jars:
+    - the render API moved to `com.mojang.renderpearl.api` (`RingPipeline`, `Shapes`, `ShapeRenderState`)
+    - `InputConstants.Type.KEYSYM` became `KEYBOARD` (the three keybind classes)
+    - `InputConstants.isKeyDown(int)` and `KeyEvent.keycode()` (`WidgetScreen`)
+    - the particle packet's record accessors (`ParticleObserverMixin`)
+    - `WorldMarkers`: the 26.3 text submit with its background, the billboard turn, and the ring's place under order-independent transparency (REQ-P263-06)
+  - The three mixins are re-checked (REQ-P263-07). A gametest that switches a 26.2 option 26.3 renamed or dropped (Improved Transparency) follows the 26.3 option, with the reason in the Done note.
+  - Written first:
+    - `FabricModJsonTest` and `ReleaseArtifactTest` expect the 26.3 ranges, red on the 26.2 file
+    - AC-P263-09's rows in the updater's selection tests; they pass on the existing code, so each is seen failing once against a mutation of the Minecraft match
+  - `CHANGELOG.md` `[Unreleased]`: the new Minecraft version and minimum dependencies, plus anything that did not port cleanly (REQ-P263-08).
+  - Accept: AC-P263-01, AC-P263-03, AC-P263-04 [C], AC-P263-06, AC-P263-07 [B], AC-P263-09. The gate runs the light suite on 26.3, because the task changes dependencies and the marker pass. The CPU-time checks `MarkerBeamRingGameTest` and `NpcWaypointGameTest` run on the old and the new code while your game is closed, with both numbers in the Done note.
+  - Files (likely): `gradle.properties`, `src/main/resources/fabric.mod.json`, `THIRD_PARTY_NOTICES.md`, `CHANGELOG.md`, `render/marker/WorldMarkers.java`, `render/marker/RingPipeline.java`, `ui/render/Shapes.java`, `ui/render/ShapeRenderState.java`, `ui/widget/WidgetScreen.kt`, the three keybind classes, `mixin/ParticleObserverMixin.java`, `FabricModJsonTest`, `ReleaseArtifactTest`, the updater selection tests, and the gametests that read 26.2-only API.
+
+**Checkpoint G8:**
+- [ ] tests green:
+  - [A] every unit test
+  - one uninterrupted `all` run on 26.3 on the final code, with your game closed (AC-P263-05 [C], AC-P263-06); its entrypoint count equals the `*GameTest` classes
+  - `build-each-commit.sh 45f3943`: every commit since the v1.3.2 merge builds alone (AC-XC-05), with the author check (AC-XC-12)
+- [ ] review, including the rules review (AC-XC-01), the licence check of the new dependency versions (AC-XC-03) and no GL calls (AC-PORT-12)
+- [ ] tier D: `prodClientStack` with a copy of your 26.3 mod set and `-Dmixin.debug.export`, beside a baseline without this mod. No new ERROR line and no mixin warning (AC-P263-05 [D], AC-P263-07 [D]).
+- [ ] your field check on Hypixel in a 26.3 instance (AC-P263-10 [E]). The candidate jar goes in only with your OK, while the game is closed.
+- [ ] push `update/26.3` on your "push" (D-10 checkpoint push); CI green on the pushed head
+- [ ] Phase 8 report (AC-XC-07):
+  - the dependency table (AC-P263-02) and the per-mixin record (AC-P263-07)
+  - "Not ported cleanly / behaviour changes" (AC-P263-08), and any screenshot template captured again with its reason
+  - per-commit build hashes (AC-XC-05) and open field checks
+
+**Release 1.3.3 [decided R62].** After Checkpoint G8, the port ships as v1.3.3+26.3 in the v1.3.2 flow (REQ-REL-14): a release PR `update/26.3` → `main`, then tag, draft, checks, tier D boot and publish, as `RELEASING.md` says. Pushing, merging and shipping each need your word when the time comes. The number is your choice; SemVer would number a new Minecraft target 1.4.0 (REQ-REL-06). The 26.2 line ends at v1.3.2. The updater keeps 26.2 players on it (REQ-P263-09).
+
+- [ ] **T8.3 docs(release): README, CHANGELOG, mod description and version for v1.3.3** (S, deps Checkpoint G8).
+  - `[Unreleased]` becomes `## [1.3.3] - YYYY-MM-DD` (the planned publish day): the release notes word for word, within the lint rules of `RELEASING.md` [decided R51].
+  - The README names Minecraft 26.3 and the new requirements. `RELEASING.md`'s tier D step names the 26.3 mod-set copy. `mod_version=1.3.3`.
+  - Every README and CHANGELOG claim is checked against the code.
+  - Req: REQ-REL-14, REQ-REL-01, REQ-REL-02, REQ-REL-05, REQ-REL-06, REQ-P263-08, REQ-P263-09
+  - Accept: AC-REL-01 and AC-REL-02 (README and the `[1.3.3]` release body) for what 1.3.3 ships; AC-REL-04 (`changelog-lint.sh --require 1.3.3` and `--extract 1.3.3` pass); AC-REL-05 with 1.3.3 (`1.3.3+26.3` in `fabric.mod.json` and the jar name, `1.3.3` in the CHANGELOG heading); AC-P263-08 (CHANGELOG part).
+  - Files (likely): `README.md`, `CHANGELOG.md`, `RELEASING.md`, `gradle.properties`, `src/main/resources/fabric.mod.json`.
+- [ ] **T8.4 chore(release): intermediate PR `update/26.3` → `main` for v1.3.3** (S, deps T8.3). As T5.5, following "Before opening a release PR" in `RELEASING.md`:
+  - every commit since the last per-commit build builds alone, with conforming subjects and the co-author line (AC-XC-05); only noreply addresses (AC-XC-12)
+  - `scripts/privacy-scan.sh --range origin/main..update/26.3 --body build/pr-body.md` is clean, and the diff and the body are checked by hand
+  - CI is green on the head
+  - The body has the change summary since v1.3.2, the test evidence per tier (the G8 runs and your field check), the G8 review, the known issues (EC-REL-13) and the decision R62. Merged with a merge commit, only on your approval.
+  - Req: REQ-REL-14, REQ-REL-08, REQ-REL-09, REQ-XC-GIT-02
+  - Accept: AC-REL-06 (summary from v1.3.2) and AC-REL-07 for this PR; AC-XC-05, AC-XC-12; you accept the known issues (EC-REL-13); CI green on its head; a commit added after the approval voids it (EC-REL-12).
+- [ ] **T8.5 chore(release): tag and publish v1.3.3** (S, deps T8.4). Starts only after the merge and your "ship". The order of T5.6 and `RELEASING.md`:
+  1. preflight (EC-REL-03, -04 and -07)
+  2. annotated tag `v1.3.3` on the merge commit
+  3. `./gradlew clean build` from that commit
+  4. push the tag
+  5. `gh release create v1.3.3 --verify-tag --draft` with the jar, the sidecar and the `[1.3.3]` body
+  6. `release-check.sh v1.3.3` PASS
+  7. tier D boot of the exact jar with the G8 mod-set copy, against a baseline without this mod, with your game closed
+  8. `release-check.sh v1.3.3` PASS again
+  9. publish as Latest, not as a pre-release
+
+  Any failed check stops before publishing and is reported.
+  - Req: REQ-REL-14, REQ-REL-10, REQ-REL-11
+  - Accept: AC-REL-12 with v1.3.3 (AC-REL-04, -05, -08 and -09); the published body equals the CHANGELOG section; the release record "v1.3.3, published YYYY-MM-DD" in `RELEASING.md`.
+
+**Checkpoint G8r:**
+- [ ] v1.3.3 is public and marked Latest; `main` and its README match the release
 
 ### Phase 6 — SkyBlock XP Optimizer (addendum)
 
