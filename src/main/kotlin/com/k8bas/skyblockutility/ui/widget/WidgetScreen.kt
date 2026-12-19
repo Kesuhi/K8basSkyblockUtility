@@ -305,7 +305,7 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 	 */
 	override fun added() {
 		super.added()
-		if (InputConstants.isKeyDown(Minecraft.getInstance().window, InputConstants.KEY_ESCAPE)) {
+		if (InputConstants.isKeyDown(InputConstants.KEY_ESCAPE)) {
 			keysTaken.add(InputConstants.KEY_ESCAPE)
 		}
 	}
@@ -1040,8 +1040,8 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 			return NavKey.of(event.key(), shift(event), event.hasControlDownWithQuirk() || client.hasControlDown(), event.hasAltDown() || client.hasAltDown())
 		}
 
-		/** A key's identity for press/release pairing; keys without a key code are told apart by scancode. */
-		private fun keyId(event: KeyEvent): Int = if (event.key() != InputConstants.UNKNOWN.value) event.key() else -1000 - event.scancode()
+		/** A key's identity for press/release pairing; keys without a scancode are told apart by key code. */
+		private fun keyId(event: KeyEvent): Int = if (event.key() != InputConstants.UNKNOWN.value) event.key() else -1000 - event.keycode()
 
 		/**
 		 * Ctrl (Cmd on macOS) for shortcuts and word moves, but not with Alt: Windows reports AltGr, which

@@ -9,13 +9,13 @@ import net.minecraft.client.Options
  * For gametests: what markers really cost a frame, not only their submit step (review T3.0n #1).
  * - The frame time is vanilla's [Minecraft.getFrameTimeNs]: the CPU time of the whole
  *   frame render, from surface acquire to blit. It holds the vertex building (prepareFrame), the
- *   main pass and the always-on-top pass where see-through labels draw. It is CPU time: the
+ *   main pass and the see-through pass where see-through labels draw. It is CPU time: the
  *   gametest runs one frame per tick, so the GPU never backs up into it (REQ-NPCWP-10, AC-MARK-06
  *   are measured as CPU frame time).
  * - The main pass (START_MAIN to END_MAIN) is logged as a detail; it holds only the draws made there.
  *
  * Each frame also records how many markers WorldMarkers drew, so a case whose markers silently did
- * not show cannot pass as cheap, and whether translucent terrain had its own target (Improved
+ * not show cannot pass as cheap, and whether it drew translucency order-independently (Improved
  * Transparency really on). The per-frame hooks touch only primitive fields: nothing is boxed or made.
  */
 object FrameTimer {
@@ -33,7 +33,8 @@ object FrameTimer {
 	private var maxDrawn = 0
 
 	@Volatile
-	private var ownTranslucentTarget = false
+	private var improvedTransparency = false
+	private var classicTranslucency = false
 
 	/** Mean milliseconds per frame over [frames] frames, and the fewest and most markers drawn in one. */
 	@JvmRecord
@@ -66,13 +67,15 @@ object FrameTimer {
 		}
 		registered = true
 		LevelRenderEvents.START_MAIN.register { context ->
-			// Only exists while a frame renders, so it is sampled here.
-			ownTranslucentTarget = context.levelRenderer().translucentTarget() != null
+			classicTranslucency = false
 			if (recording) {
 				passStart = System.nanoTime()
 			}
 		}
+		// Fires only on the classic path: with Improved Transparency, 26.3 draws translucency order-independently instead.
+		LevelRenderEvents.BEFORE_TRANSLUCENT_TERRAIN.register { classicTranslucency = true }
 		LevelRenderEvents.END_MAIN.register {
+			improvedTransparency = !classicTranslucency
 			if (recording && passStart != 0L) {
 				passNanos += System.nanoTime() - passStart
 				// Vanilla sets the frame time after this pass, so this reads the previous frame's; the
@@ -87,9 +90,9 @@ object FrameTimer {
 		}
 	}
 
-	/** True if the last rendered frame drew translucent terrain into its own target (Improved Transparency). */
+	/** True if the last rendered frame drew translucency order-independently (Improved Transparency, 26.3). */
 	@JvmStatic
-	fun ownTranslucentTarget(): Boolean = ownTranslucentTarget
+	fun improvedTransparency(): Boolean = improvedTransparency
 
 	/**
 	 * Measures at least [framesEach] frames with the markers shown and as many without, in

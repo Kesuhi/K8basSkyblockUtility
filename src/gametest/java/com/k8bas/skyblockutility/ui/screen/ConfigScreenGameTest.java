@@ -627,7 +627,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			singleplayer.getConnection().waitForChunksRender();
 			context.runOnClient(client -> {
-				SettingsKeybind.OPEN_SETTINGS_KEY.setKey(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_NUMPAD7));
+				SettingsKeybind.OPEN_SETTINGS_KEY.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_NUMPAD7));
 				KeyMapping.resetMapping();
 			});
 			try {

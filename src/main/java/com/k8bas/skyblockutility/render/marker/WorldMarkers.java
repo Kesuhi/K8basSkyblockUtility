@@ -11,15 +11,13 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.feature.TextFeatureRenderer;
-import net.minecraft.client.renderer.feature.submit.SubmitNode;
-import net.minecraft.client.renderer.rendertype.OutputTarget;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
@@ -42,19 +40,22 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * The world marker toolkit (T3.0b): collects the markers of every active provider each frame and
  * submits them during COLLECT_SUBMITS (the 26.x render-state pipeline), with camera-relative
  * translation applied by hand. Translucent terrain (water, glass, ice) must not tint or hide a label
- * (REQ-MARK-03), also with Improved Transparency (the Fabulous preset), which draws translucent terrain
- * into its own target and composites it over the main one by depth at the end of the level:
+ * (REQ-MARK-03), also with Improved Transparency (the Fabulous preset), which on 26.3 draws translucent
+ * terrain and features order-independently and composites them over the main target by depth
+ * (REQ-P263-06):
  * <ul>
- *   <li>A see-through label (fixed anchors only) goes into Fabric's ALWAYS_ON_TOP phase, which runs
- *       after that composite (and after clouds and weather). It is drawn pulled in to 10 blocks from
- *       the camera, so its on-screen size stays constant and it stays inside the far plane (EC-MARK-02).</li>
+ *   <li>A see-through label (fixed anchors only) goes into Fabric's SEE_THROUGH_NAME_TAGS phase, which
+ *       runs after that composite (and after clouds and weather) without a depth buffer. It is drawn
+ *       pulled in to 10 blocks from the camera, so its on-screen size stays constant and it stays inside
+ *       the far plane (EC-MARK-02).</li>
  *   <li>A depth-tested label goes into AFTER_TERRAIN, after translucent terrain. It is drawn at its
  *       true position and grown with the distance instead, so it has the same on-screen size and every
  *       block in front of it hides it (REQ-MARK-02).</li>
  * </ul>
  * Beacon beams (T3.0n) go through vanilla's beacon renderer, so they are depth-tested and animated
- * like a beacon, up to the build height. Rings are translucent, depth-tested quads in AFTER_TERRAIN,
- * drawn into the translucent terrain's target so they blend over water instead of under it.
+ * like a beacon, up to the build height. Rings are translucent, depth-tested quads in AFTER_TERRAIN:
+ * after translucent terrain, or with Improved Transparency in its order-independent pass, so either way
+ * they blend over water instead of under it.
  * Markers outside the view are not submitted (REQ-MARK-07), labels hide with F1 while beams and rings
  * stay (EC-MARK-06), and every provider is reset on world change, server switch and disconnect;
  * markers on an entity that is gone or in another world are skipped (REQ-MARK-08). No chunk or block
@@ -62,9 +63,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public final class WorldMarkers {
 	private static final Logger LOGGER = LoggerFactory.getLogger("k8bas_skyblock_utility/markers");
-	/** The background quad is submitted in a lower order than the text so the text draws on top. */
-	private static final int BACKGROUND_ORDER = 0;
-	private static final int TEXT_ORDER = 1;
+	/**
+	 * Labels are submitted in a later order than rings (order 0), so without Improved Transparency a label behind a
+	 * ring still draws over it; with it, both are composited by depth.
+	 */
+	private static final int LABEL_ORDER = 1;
 	private static final float SCALE = 0.025F;
 	/** Beyond this distance a label keeps its on-screen size. */
 	private static final double CONSTANT_SIZE_DISTANCE = 10.0;
@@ -80,15 +83,13 @@ public final class WorldMarkers {
 	private static final double RING_OUTLINE_WIDTH = 0.08;
 	/**
 	 * Rings: vanilla's debug quads under this mod's id ({@link RingPipeline}, so an Iris shaderpack draws
-	 * them too; translucent, depth-tested, no depth write), drawn into the target
-	 * translucent terrain uses. With Improved Transparency that is its own target, which holds the opaque
-	 * depth plus the water's, so a ring on water is drawn after the water inside that layer and blends
-	 * over it, while opaque terrain still hides it. Without Improved Transparency the supplier gives null
-	 * and the main target is used, as for vanilla's debug quads.
+	 * them too; translucent, depth-tested, no depth write), set up as vanilla sets up its own debug quads.
+	 * Without Improved Transparency a ring draws after the water, so it blends over it. With it, AFTER_TERRAIN
+	 * is the order-independent pass, which needs the OIT pipelines and composites the ring with the water
+	 * by depth. Opaque terrain hides it either way.
 	 */
 	private static final RenderType RING = RenderType.create("k8bas_marker_ring",
-			RenderSetup.builder(RingPipeline.PIPELINE).sortOnUpload()
-					.setOutputTarget(new OutputTarget("k8bas_translucent_terrain", () -> Minecraft.getInstance().levelRenderer.translucentTarget()))
+			RenderSetup.builder(RingPipeline.PIPELINE).setOitPipelines(RenderPipelines.OIT_DEBUG_QUADS).sortOnUpload()
 					.createRenderSetup());
 
 	private static final List<MarkerProvider> PROVIDERS = new CopyOnWriteArrayList<>();
@@ -209,10 +210,11 @@ public final class WorldMarkers {
 	/**
 	 * Where a label is drawn: a see-through one after everything in the level, including the Improved
 	 * Transparency composite, so no translucent terrain covers it; a depth-tested one after translucent
-	 * terrain, still depth-tested against the opaque terrain.
+	 * terrain, still depth-tested against the opaque terrain. Not ALWAYS_ON_TOP: on 26.3 that pass clears the
+	 * main depth buffer in every frame that has content in it.
 	 */
-	static SubmitRenderPhase<SubmitNode> labelPhase(boolean seeThrough) {
-		return seeThrough ? SubmitRenderPhases.ALWAYS_ON_TOP : SubmitRenderPhases.AFTER_TERRAIN;
+	static SubmitRenderPhase<? super TextFeatureRenderer.Submit> labelPhase(boolean seeThrough) {
+		return seeThrough ? SubmitRenderPhases.SEE_THROUGH_NAME_TAGS : SubmitRenderPhases.AFTER_TERRAIN;
 	}
 
 	/** The label scale at a distance: see-through labels are pulled in instead; depth-tested ones grow. */
@@ -405,7 +407,7 @@ public final class WorldMarkers {
 		int outlineColor = ARGB.opaque(ring.argb());
 		matrices.pushPose();
 		matrices.translate(pos.x, y, pos.z);
-		submits.order(BACKGROUND_ORDER).submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new CustomFeatureRenderer.Submit(
+		submits.submitCustom(SubmitRenderPhases.AFTER_TERRAIN, new CustomFeatureRenderer.Submit(
 				matrices.last().copy(), RING, (pose, quads) -> {
 					Matrix4f matrix = pose.pose();
 					for (int i = 0; i < segments; i++) {
@@ -482,7 +484,7 @@ public final class WorldMarkers {
 			matrices.translate(dx * pull, dy * pull, dz * pull);
 		}
 		// Billboard towards the camera.
-		matrices.mulPose(camera.orientation);
+		matrices.rotate(camera.orientation);
 		matrices.scale(scale, -scale, 1F);
 		for (int i = 0; i < lines.size(); i++) {
 			MarkerLabel.Line line = lines.get(i);
@@ -503,25 +505,11 @@ public final class WorldMarkers {
 
 		matrices.pushPose();
 		matrices.translate(-width / 2F, lineIndex * (lineHeight + 1), 0F);
-		int backgroundColor = label.backgroundColor();
-		SubmitRenderPhase<SubmitNode> phase = labelPhase(seeThrough);
-		if (backgroundColor != 0) {
-			RenderType backgroundType = seeThrough ? RenderTypes.textBackgroundSeeThrough() : RenderTypes.textBackground();
-			submits.order(BACKGROUND_ORDER).submitCustom(phase, new CustomFeatureRenderer.Submit(
-					matrices.last().copy(), backgroundType, (pose, background) -> {
-						Matrix4f matrix = pose.pose();
-						background.addVertex(matrix, -1F, -1F, 0F).setColor(backgroundColor).setLight(LightCoordsUtil.FULL_BRIGHT);
-						background.addVertex(matrix, -1F, lineHeight, 0F).setColor(backgroundColor).setLight(LightCoordsUtil.FULL_BRIGHT);
-						background.addVertex(matrix, width, lineHeight, 0F).setColor(backgroundColor).setLight(LightCoordsUtil.FULL_BRIGHT);
-						background.addVertex(matrix, width, -1F, 0F).setColor(backgroundColor).setLight(LightCoordsUtil.FULL_BRIGHT);
-					}));
-		}
-		matrices.translate(0F, 0F, 0.01F);
-
-		submits.order(TEXT_ORDER).submitCustom(phase, new TextFeatureRenderer.Submit(
-				new Matrix4f(matrices.last().pose()), 0F, 0F, text.getVisualOrderText(), false,
-				seeThrough ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
-				LightCoordsUtil.FULL_BRIGHT, textColor, 0, 0));
+		// The text draws its own background (0 for none) behind it, over x -1..width and y -1..lineHeight.
+		TextFeatureRenderer.Content content = new TextFeatureRenderer.Content.Text(0F, 0F, text.getVisualOrderText(), false,
+				textColor, label.backgroundColor(), 0);
+		submits.order(LABEL_ORDER).submitCustom(labelPhase(seeThrough), new TextFeatureRenderer.Submit(new Matrix4f(matrices.last().pose()),
+				seeThrough ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET, LightCoordsUtil.FULL_BRIGHT, content));
 		matrices.popPose();
 	}
 }

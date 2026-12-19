@@ -221,9 +221,9 @@ public class SettingsScreensGameTest implements FabricClientGameTest {
 	}
 
 	/** Binds the key for the duration of the body. Numpad keys: 26.2 binds O to its Friends List. */
-	private static void withKeyBound(ClientGameTestContext context, KeyMapping key, int glfwKey, Runnable body) {
+	private static void withKeyBound(ClientGameTestContext context, KeyMapping key, int keyCode, Runnable body) {
 		context.runOnClient(client -> {
-			key.setKey(InputConstants.Type.KEYSYM.getOrCreate(glfwKey));
+			key.setKey(InputConstants.Type.KEYBOARD.getOrCreate(keyCode));
 			KeyMapping.resetMapping();
 		});
 		try {

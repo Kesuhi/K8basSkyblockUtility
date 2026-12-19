@@ -1,8 +1,9 @@
 package com.k8bas.skyblockutility.render.marker;
 
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.ShaderDefines;
@@ -10,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -43,12 +45,13 @@ public final class RingPipeline {
 	static RenderPipeline copy(RenderPipeline source, Identifier location) {
 		RenderPipeline.Builder builder = RenderPipeline.builder()
 				.withLocation(location)
-				.withVertexShader(source.getVertexShader())
-				.withFragmentShader(source.getFragmentShader())
+				.withVertexShader(source.getShaders().get(ShaderType.VERTEX))
+				.withFragmentShader(source.getShaders().get(ShaderType.FRAGMENT))
 				.withPolygonMode(source.getPolygonMode())
 				.withCull(source.isCull())
 				.withDepthStencilState(Optional.ofNullable(source.getDepthStencilState()))
-				.withPrimitiveTopology(source.getPrimitiveTopology());
+				.withPrimitiveTopology(source.getPrimitiveTopology())
+				.withPushConstantSize(source.pushConstantSize());
 		ShaderDefines defines = source.getShaderDefines();
 		for (String flag : defines.flags()) {
 			builder.withShaderDefine(flag);
@@ -57,16 +60,16 @@ public final class RingPipeline {
 			defineNumber(builder, define.getKey(), define.getValue());
 		}
 		source.getBindGroupLayouts().forEach(builder::withBindGroupLayout);
-		VertexFormat[] formats = source.getVertexFormatBindings();
-		for (int i = 0; i < formats.length; i++) {
-			if (formats[i] != null) {
-				builder.withVertexBinding(i, formats[i]);
+		List<VertexFormat> formats = source.getVertexFormatBindings();
+		for (int i = 0; i < formats.size(); i++) {
+			if (formats.get(i) != null) {
+				builder.withVertexBinding(i, formats.get(i));
 			}
 		}
-		ColorTargetState[] targets = source.getColorTargetStates();
-		for (int i = 0; i < targets.length; i++) {
-			if (targets[i] != null) {
-				builder.withColorTargetState(i, targets[i]);
+		List<ColorTargetState> targets = source.getColorTargetStates();
+		for (int i = 0; i < targets.size(); i++) {
+			if (targets.get(i) != null) {
+				builder.withColorTargetState(i, targets.get(i));
 			} else {
 				builder.withUnusedColorTargetState(i);
 			}

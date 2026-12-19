@@ -105,6 +105,28 @@ class CandidateFinderTest {
 		assertEquals(v("2.1.0"), noJar.newest());
 	}
 
+	/**
+	 * AC-P263-09 [A] (T8.2): the 26.2 line ends at 1.3.2. With 1.3.2 built for 26.2 and 1.3.3 built for 26.3, a 26.2
+	 * client is offered nothing above 1.3.2, and a 26.3 client is offered 1.3.3.
+	 */
+	@Test
+	void theTwentySixPointTwoLineEndsAt1Point3Point2() {
+		List<Release> releases = List.of(release("v1.3.3", jar(PREFIX + "1.3.3+26.3.jar")), release("v1.3.2", jar(PREFIX + "1.3.2+26.2.jar")));
+		CandidateFinder.NoJar noJar = assertInstanceOf(CandidateFinder.NoJar.class,
+				CandidateFinder.find(releases, "1.3.2+26.2", "26.2", null, line -> { }));
+		assertEquals(v("1.3.3"), noJar.newest());
+		CandidateFinder.Candidate older = assertInstanceOf(CandidateFinder.Candidate.class,
+				CandidateFinder.find(releases, "1.3.1+26.2", "26.2", null, line -> { }));
+		assertEquals(v("1.3.2"), older.version());
+		assertEquals(PREFIX + "1.3.2+26.2.jar", older.jar().name());
+
+		CandidateFinder.Candidate on263 = assertInstanceOf(CandidateFinder.Candidate.class,
+				CandidateFinder.find(releases, "1.3.2+26.2", "26.3", null, line -> { }));
+		assertEquals(v("1.3.3"), on263.version());
+		assertEquals(PREFIX + "1.3.3+26.3.jar", on263.jar().name());
+		assertInstanceOf(CandidateFinder.UpToDate.class, CandidateFinder.find(releases, "1.3.3+26.3", "26.3", null, line -> { }));
+	}
+
 	/** AC-UPD-08. */
 	@Test
 	void channels() {

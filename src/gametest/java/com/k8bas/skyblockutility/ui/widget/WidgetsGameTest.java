@@ -624,7 +624,7 @@ public class WidgetsGameTest implements FabricClientGameTest {
 			singleplayer.getConnection().waitForChunksRender();
 			KeyMapping openSettings = SettingsKeybind.OPEN_SETTINGS_KEY;
 			context.runOnClient(client -> {
-				openSettings.setKey(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_NUMPAD7));
+				openSettings.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_NUMPAD7));
 				KeyMapping.resetMapping();
 			});
 			try {

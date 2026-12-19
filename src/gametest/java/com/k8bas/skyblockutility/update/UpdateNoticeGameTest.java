@@ -48,6 +48,8 @@ public class UpdateNoticeGameTest implements FabricClientGameTest {
 	private static final Logger LOGGER = LoggerFactory.getLogger("k8bas-gametest");
 	private static final String PAGE = "https://github.com/Kesuhi/K8basSkyblockUtility/releases/tag/v99.0.0";
 	private static final String DIGEST = "0123456789abcdef".repeat(4);
+	/** The release jar for the running Minecraft, so the updater finds it on any version (REQ-UPD-06). */
+	private static final String JAR = "k8bas_skyblock_utility-99.0.0+" + RuntimeVersions.minecraft() + ".jar";
 	/** Notes as GitHub could hold them: headings, emphasis, links, formatting codes and far more than 4,000 characters. */
 	private static final String NOTES = "## Added\\n\\n- **Bold** feature with §cred§r text and [a link](https://example.com)\\n- `code` and *emphasis*\\n\\n"
 			+ "### Fixed\\n\\n" + "- A long line of fixes that keeps going and going. ".repeat(120);
@@ -110,7 +112,7 @@ public class UpdateNoticeGameTest implements FabricClientGameTest {
 
 				// R55: a chat click (the connection's unattended command, as vanilla runs a RunCommand click) on cancel or on
 				// the skip's confirm asks in Fabric's confirmation window first; declined, it changed nothing.
-				service.pendingForTests(new PendingInstall("99.0.0", "k8bas_skyblock_utility-99.0.0+26.2.jar", DIGEST, 1L, "1.3.0", "x.jar", 0));
+				service.pendingForTests(new PendingInstall("99.0.0", JAR, DIGEST, 1L, "1.3.0", "x.jar", 0));
 				for (String command : List.of("ksu update cancel", "ksu update skip 99.0.0 confirm")) {
 					context.runOnClient(client -> client.getConnection().sendUnattendedCommand(command, null));
 					context.waitTicks(3);
@@ -135,7 +137,7 @@ public class UpdateNoticeGameTest implements FabricClientGameTest {
 			List<String> drawn = context.computeOnClient(client -> ((UpdateScreen) client.gui.screen()).drawnTextForTests());
 			String running = SemVer.parse(modVersion).map(SemVer::toString).orElse(modVersion);
 			LOGGER.info("update screen texts: {}", drawn.subList(0, Math.min(14, drawn.size())));
-			for (String field : List.of("v" + running + " → v99.0.0", "Stable", "k8bas_skyblock_utility-99.0.0+26.2.jar", "1.2 MB",
+			for (String field : List.of("v" + running + " → v99.0.0", "Stable", JAR, "1.2 MB",
 					DIGEST.substring(0, 12) + "...", "Added", "• Bold feature with red text and a link", "• code and emphasis")) {
 				check(drawn.contains(field), "the screen shows " + field + ": " + drawn);
 			}
@@ -212,7 +214,7 @@ public class UpdateNoticeGameTest implements FabricClientGameTest {
 			check(context.computeOnClient(client -> client.gui.screen() instanceof com.k8bas.skyblockutility.ui.screen.ConfigScreen), "Later returns to the settings");
 
 			// T4.3b's pending state is the card's status.
-			service.pendingForTests(new PendingInstall("99.0.0", "k8bas_skyblock_utility-99.0.0+26.2.jar", DIGEST, 1L, "1.3.0", "x.jar", 0));
+			service.pendingForTests(new PendingInstall("99.0.0", JAR, DIGEST, 1L, "1.3.0", "x.jar", 0));
 			context.setScreen(() -> new com.k8bas.skyblockutility.ui.screen.ConfigScreen(null, "status"));
 			context.waitTicks(3);
 			com.k8bas.skyblockutility.ui.option.Card shown = context.computeOnClient(client ->
@@ -341,9 +343,9 @@ public class UpdateNoticeGameTest implements FabricClientGameTest {
 	private static HttpServer startServer(List<String> requests) {
 		String body = """
 				[{"tag_name": "v99.0.0", "html_url": "%s", "draft": false, "prerelease": false, "body": "%s",
-				  "assets": [{"name": "k8bas_skyblock_utility-99.0.0+26.2.jar", "state": "uploaded",
+				  "assets": [{"name": "%s", "state": "uploaded",
 				              "browser_download_url": "https://github.com/x.jar", "digest": "sha256:%s", "size": 1234567}]}]
-				""".formatted(PAGE, NOTES, DIGEST);
+				""".formatted(PAGE, NOTES, JAR, DIGEST);
 		try {
 			HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
 			server.createContext("/", exchange -> {

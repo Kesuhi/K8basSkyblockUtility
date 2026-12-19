@@ -61,9 +61,9 @@ public class OpenCloseGameTest implements FabricClientGameTest {
 				ConfigManager.general().mobScanRangeBlocks = 200;
 				// AC-UI-30 (R46): Smooth corners never picked, so its key is absent from the file.
 				ConfigManager.general().smoothCorners = null;
-				int[] glfw = {InputConstants.KEY_NUMPAD1, InputConstants.KEY_NUMPAD2, InputConstants.KEY_NUMPAD3};
+				int[] keyCodes = {InputConstants.KEY_NUMPAD1, InputConstants.KEY_NUMPAD2, InputConstants.KEY_NUMPAD3};
 				for (int i = 0; i < keys.size(); i++) {
-					keys.get(i).setKey(InputConstants.Type.KEYSYM.getOrCreate(glfw[i]));
+					keys.get(i).setKey(InputConstants.Type.KEYBOARD.getOrCreate(keyCodes[i]));
 				}
 				KeyMapping.resetMapping();
 				client.options.save();

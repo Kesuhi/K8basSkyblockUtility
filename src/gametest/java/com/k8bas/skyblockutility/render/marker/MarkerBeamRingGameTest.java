@@ -1,6 +1,6 @@
 package com.k8bas.skyblockutility.render.marker;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -17,7 +17,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,11 +51,16 @@ public class MarkerBeamRingGameTest implements FabricClientGameTest {
 		RenderPipeline ring = RingPipeline.PIPELINE;
 		RenderPipeline vanilla = RenderPipelines.DEBUG_QUADS;
 		check(ring != vanilla && ring.getLocation().equals(RingPipeline.LOCATION), "the ring has its own pipeline: " + ring.getLocation());
-		check(ring.getVertexShader().equals(vanilla.getVertexShader()) && ring.getFragmentShader().equals(vanilla.getFragmentShader()), "the same shaders");
+		check(ring.getShaders().equals(vanilla.getShaders()), "the same shaders: " + ring.getShaders());
 		check(ring.getShaderDefines().equals(vanilla.getShaderDefines()), "the same defines: " + ring.getShaderDefines());
-		check(ring.getBindGroupLayouts().equals(vanilla.getBindGroupLayouts()), "the same bind groups");
-		check(Arrays.equals(ring.getVertexFormatBindings(), vanilla.getVertexFormatBindings()), "the same vertex format");
-		check(Arrays.equals(ring.getColorTargetStates(), vanilla.getColorTargetStates()), "the same blending");
+		// 26.3's builder keeps bind groups in a hash set, so their list order is that set's iteration order; uniforms are
+		// matched by name when a pipeline compiles, so only which groups there are counts.
+		check(ring.getBindGroupLayouts().size() == vanilla.getBindGroupLayouts().size()
+				&& new HashSet<>(ring.getBindGroupLayouts()).equals(new HashSet<>(vanilla.getBindGroupLayouts())),
+				"the same bind groups: " + ring.getBindGroupLayouts() + " vs " + vanilla.getBindGroupLayouts());
+		check(ring.getVertexFormatBindings().equals(vanilla.getVertexFormatBindings()), "the same vertex format");
+		check(ring.getColorTargetStates().equals(vanilla.getColorTargetStates()), "the same blending");
+		check(ring.pushConstantSize() == vanilla.pushConstantSize(), "the same push constant size");
 		check(Objects.equals(ring.getDepthStencilState(), vanilla.getDepthStencilState()), "the same depth test, no depth write");
 		check(ring.getPolygonMode() == vanilla.getPolygonMode() && ring.isCull() == vanilla.isCull()
 				&& ring.getPrimitiveTopology() == vanilla.getPrimitiveTopology() && ring.wantsDepthTexture() == vanilla.wantsDepthTexture(),
@@ -180,20 +185,24 @@ public class MarkerBeamRingGameTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * REQ-MARK-03 with Improved Transparency (the Fabulous preset), which draws translucent terrain into
-	 * its own target and composites it over the main one by depth at the end of the level. Before the
-	 * fix a see-through label behind water or ice ended up under that layer (0 exact-white pixels) and a
-	 * ring on water was tinted (0 magenta pixels).
+	 * REQ-MARK-03 and REQ-P263-06 (AC-P263-06) with Improved Transparency (the Fabulous preset), the only
+	 * transparency setting 26.3 offers besides the default. On 26.3 it draws translucent terrain and features
+	 * order-independently and composites them over the main target by depth: see-through labels behind every
+	 * obstacle and at 5 and 30 blocks, a depth-tested label and a beam hidden by stone, and the ring. On 26.2,
+	 * before the fix, a see-through label behind water or ice ended up under that layer (0 exact-white pixels)
+	 * and a ring on water was tinted (0 magenta pixels).
 	 */
 	private static void withImprovedTransparency(ClientGameTestContext context, TestSingleplayerContext singleplayer, TestServerContext server,
 			TestProvider provider) {
+		// Sampled during a rendered frame: whether the classic translucent pass ran, not the option read back. The
+		// default mode must read as classic first, so a sample that is always true cannot pass.
+		context.runOnClient(client -> FrameTimer.register());
+		context.waitTicks(2);
+		check(!context.computeOnClient(client -> FrameTimer.improvedTransparency()), "without Improved Transparency a frame runs the classic pass");
 		context.runOnClient(client -> client.options.improvedTransparency().set(true));
 		try {
-			context.waitTicks(20);
-			// Sampled during a rendered frame: the option alone would not show whether the mode took effect.
-			context.runOnClient(client -> FrameTimer.register());
-			context.waitTicks(2);
-			boolean fabulous = context.computeOnClient(client -> FrameTimer.ownTranslucentTarget());
+			context.waitTicks(22);
+			boolean fabulous = context.computeOnClient(client -> FrameTimer.improvedTransparency());
 			Marker marker = labelAndBeam(0.5, -58.5, 30.5, "Beam Test");
 			server.runCommand("fill -8 -60 1 8 -40 40 minecraft:air");
 			Shot open = shoot(context, singleplayer, server, provider, marker, "t3.0n-fabulous-beam-nothing");
@@ -203,7 +212,28 @@ public class MarkerBeamRingGameTest implements FabricClientGameTest {
 			server.runCommand("fill -8 -60 5 8 -57 9 minecraft:air");
 			server.runCommand("fill -8 -60 5 8 -57 5 minecraft:ice");
 			Shot ice = shoot(context, singleplayer, server, provider, marker, "t3.0n-fabulous-beam-ice");
+			server.runCommand("fill -8 -60 5 8 -57 5 minecraft:stone");
+			Shot stone = shoot(context, singleplayer, server, provider, marker, "t3.0n-fabulous-beam-stone");
+			server.runCommand("fill -8 -60 5 8 -57 5 minecraft:light_blue_stained_glass");
+			Shot stainedGlass = shoot(context, singleplayer, server, provider, marker, "t3.0n-fabulous-beam-stained-glass");
 			server.runCommand("fill -8 -60 5 8 -57 5 minecraft:air");
+			// The same label 5 blocks away, behind ice 2.5 blocks out.
+			Marker near = labelAndBeam(0.5, -58.5, 5.5, "Beam Test");
+			Shot nearOpen = shoot(context, singleplayer, server, provider, near, "t3.0n-fabulous-5-nothing");
+			server.runCommand("fill -8 -60 3 8 -57 3 minecraft:ice");
+			Shot nearIce = shoot(context, singleplayer, server, provider, near, "t3.0n-fabulous-5-ice");
+			server.runCommand("fill -8 -60 3 8 -57 3 minecraft:air");
+			// REQ-P263-06: a depth-tested label (no see-through request) and a beam are still hidden by any block in front.
+			Marker depthTested = new Marker(MarkerAnchor.fixed(0.5, -58.5, 10.5),
+					MarkerLabel.of(new MarkerLabel.Line(Component.literal("Depth Test"), WHITE)), null, null);
+			Shot depthOpen = shoot(context, singleplayer, server, provider, depthTested, "t3.0n-fabulous-depth-label-nothing");
+			server.runCommand("fill -8 -60 5 8 -57 5 minecraft:stone");
+			Shot depthBehind = shoot(context, singleplayer, server, provider, depthTested, "t3.0n-fabulous-depth-label-stone");
+			server.runCommand("fill -8 -60 5 8 -57 5 minecraft:air");
+			server.runCommand("fill -20 -60 5 20 -30 5 minecraft:stone");
+			Shot beamHidden = shoot(context, singleplayer, server, provider,
+					new Marker(MarkerAnchor.fixed(0.5, -60, 30.5), null, new MarkerBeam(0xFF0000), null), "t3.0n-fabulous-beam-behind-a-full-wall");
+			server.runCommand("fill -20 -60 5 20 -30 5 minecraft:air");
 			server.runCommand("fill -8 -61 9 8 -61 22 minecraft:water");
 			Marker onWater = new Marker(MarkerAnchor.fixed(0.5, -61 + 8.0 / 9.0, 15.5), null, null, new MarkerRing(3, 0x80FF00FF, MarkerRing.Style.BOTH));
 			Shot ring = shoot(context, singleplayer, server, provider, onWater, "t3.0n-fabulous-ring-on-water");
@@ -211,15 +241,26 @@ public class MarkerBeamRingGameTest implements FabricClientGameTest {
 			Shot ringBehind = shoot(context, singleplayer, server, provider, onWater, "t3.0n-fabulous-ring-behind-stone");
 			server.runCommand("fill -8 -60 5 8 -57 5 minecraft:air");
 			server.runCommand("fill -8 -61 9 8 -61 22 minecraft:grass_block");
-			LOGGER.info("improved transparency (own translucent target: {}): open {}, behind water {}, behind ice {}, ring on water {}, behind stone {}",
-					fabulous, open, water, ice, ring, ringBehind);
-			check(fabulous, "Improved Transparency is really on: a rendered frame drew translucent terrain into its own target");
+			LOGGER.info("improved transparency (in the frame: {}): open {}, behind water {}, behind ice {}, stone {}, stained glass {}; "
+					+ "at 5 blocks open {}, behind ice {}; depth-tested label open {}, behind stone {}; beam behind a full wall {}; "
+					+ "ring on water {}, behind stone {}", fabulous, open, water, ice, stone, stainedGlass, nearOpen, nearIce, depthOpen,
+					depthBehind, beamHidden, ring, ringBehind);
+			check(fabulous, "Improved Transparency is really on: a rendered frame used it");
 			check(open.textPixels > 30, "the label is visible in the open with Improved Transparency: " + open);
-			for (Shot behind : List.of(water, ice)) {
-				check(behind.textPixels >= open.textPixels * 0.9, "the label stays pure white behind water and ice with Improved Transparency: "
-						+ behind + " vs " + open);
+			check(open.redPixels > 20, "the beam is visible in the open with Improved Transparency: " + open);
+			for (Shot behind : List.of(water, ice, stone, stainedGlass)) {
+				check(behind.textPixels >= open.textPixels * 0.9, "the label stays pure white behind water, ice, stone and stained glass "
+						+ "with Improved Transparency: " + behind + " vs " + open);
 				check(behind.topChanged > 20, "the beam shows above the obstacle with Improved Transparency: " + behind);
 			}
+			check(nearOpen.textPixels > 30 && nearIce.textPixels >= nearOpen.textPixels * 0.9,
+					"a label 5 blocks away stays pure white behind ice with Improved Transparency: " + nearIce + " vs " + nearOpen);
+			check(depthOpen.frame.submitted() == 1 && depthOpen.brightPixels > 30,
+					"a depth-tested label is visible in the open with Improved Transparency: " + depthOpen);
+			check(depthBehind.frame.submitted() == 1 && depthBehind.brightPixels == 0,
+					"stone hides a depth-tested label with Improved Transparency: " + depthBehind);
+			check(beamHidden.frame.beams() == 1 && beamHidden.redPixels == 0,
+					"a beam behind a wall that fills the view is hidden with Improved Transparency: " + beamHidden);
 			check(ring.magentaPixels > 50, "the ring on water is visible and untinted with Improved Transparency: " + ring);
 			check(ringBehind.frame.rings() == 1 && ringBehind.magentaPixels == 0, "stone still hides the ring with Improved Transparency: " + ringBehind);
 		} finally {
@@ -296,16 +337,17 @@ public class MarkerBeamRingGameTest implements FabricClientGameTest {
 
 	/**
 	 * A screenshot pair: exact-white text pixels added, pixels changed in the top 8% of the image (above
-	 * the walls, where only the beam can be), every changed pixel, added magenta pixels (within 0x0F of #FF00FF, so untinted), and added
-	 * pixels with the red beam's hue; and what the toolkit counted in the frame of the first.
+	 * the walls, where only the beam can be), every changed pixel, added magenta pixels (within 0x0F of #FF00FF, so untinted), added
+	 * pixels with the red beam's hue, and added near-white pixels (every channel at least 0xE0, for text blended by Improved
+	 * Transparency's composite); and what the toolkit counted in the frame of the first.
 	 */
-	private record Shot(int textPixels, int topChanged, int changed, int magentaPixels, int redPixels, WorldMarkers.Frame frame) {
+	private record Shot(int textPixels, int topChanged, int changed, int magentaPixels, int redPixels, int brightPixels, WorldMarkers.Frame frame) {
 		static Shot of(Path with, Path without, WorldMarkers.Frame frame) {
 			try {
 				BufferedImage a = ImageIO.read(with.toFile());
 				BufferedImage b = ImageIO.read(without.toFile());
 				int top = (int) (a.getHeight() * 0.08);
-				int text = 0, topChanged = 0, changed = 0, magenta = 0, red = 0;
+				int text = 0, topChanged = 0, changed = 0, magenta = 0, red = 0, bright = 0;
 				for (int y = 0; y < a.getHeight(); y++) {
 					for (int x = 0; x < a.getWidth(); x++) {
 						int rgbWith = a.getRGB(x, y) & 0xFFFFFF;
@@ -326,10 +368,13 @@ public class MarkerBeamRingGameTest implements FabricClientGameTest {
 							if (r >= g + 40 && r >= bl + 40) {
 								red++;
 							}
+							if (r >= 0xE0 && g >= 0xE0 && bl >= 0xE0) {
+								bright++;
+							}
 						}
 					}
 				}
-				return new Shot(text, topChanged, changed, magenta, red, frame);
+				return new Shot(text, topChanged, changed, magenta, red, bright, frame);
 			} catch (IOException e) {
 				throw new AssertionError("cannot read screenshots", e);
 			}

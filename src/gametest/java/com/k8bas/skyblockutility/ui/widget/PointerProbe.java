@@ -77,7 +77,7 @@ public final class PointerProbe {
 			field.setAccessible(true);
 			return field.get(window);
 		} catch (ReflectiveOperationException e) {
-			throw new AssertionError("FAILED: the game's window has no readable " + name + " (checked with javap on 26.2)", e);
+			throw new AssertionError("FAILED: the game's window has no readable " + name + " (checked with javap on 26.2 and 26.3)", e);
 		}
 	}
 }
