@@ -6,7 +6,7 @@ All notable changes to K8bas Skyblock Utility are listed here. The format follow
 
 ## [Unreleased]
 
-## [1.3.3] - 2026-12-19
+## [1.3.3] - 2026-12-24
 
 ### Changed
 
