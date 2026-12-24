@@ -20,6 +20,10 @@ All notable changes to K8bas Skyblock Utility are listed here. The format follow
 
 - Support for Minecraft 26.2; on 26.2 the updater offers nothing after 1.3.2.
 
+### Fixed
+
+- In the HUD editor, the toolbar moves above the hotbar when a HUD element lies under it, so the "Corpse ding" line is no longer covered.
+
 ## [1.3.2] - 2026-10-24
 
 ### Added

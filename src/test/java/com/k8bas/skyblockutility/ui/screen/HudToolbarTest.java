@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * AC-HUD-15 [A] (REQ-HUD-08, T3.53), on a test clock: the hint panel shows from the first frame, fades from 4 s and is gone at
  * 4.3 s, or from the first drag, nudge or scale; it fades back in over 300 ms while the pointer rests on the card. The card
  * fades to 30 % over 150 ms while an element is dragged over it. Reset All asks for a second click within 3 s. With
- * Animations OFF every fade is instant.
+ * Animations OFF every fade is instant. EC-HUD-11 [decided R63]: where the card sits.
  */
 class HudToolbarTest {
 	private final long[] now = {20_000};
@@ -92,6 +92,51 @@ class HudToolbarTest {
 		assertEquals(0F, toolbar.hintAlpha(false), "off it: gone at once");
 		assertEquals(HudToolbar.CARD_DIMMED, toolbar.cardAlpha(true), 1e-6, "a drag over the card: 30 % at once");
 		assertEquals(1F, toolbar.cardAlpha(false), "and back at once");
+	}
+
+	/** EC-HUD-11 (R63): the top place while it is free, also coming back from the lower place. */
+	@Test
+	void theCardTakesTheTopWhileItIsFree() {
+		assertFalse(HudToolbar.lowerPlace(false, false, false, true), "nothing under either place");
+		assertFalse(HudToolbar.lowerPlace(false, true, false, true), "something under the lower place only");
+		assertFalse(HudToolbar.lowerPlace(false, false, true, true), "back to the top once it is free");
+	}
+
+	/** EC-HUD-11 (R63): an element under the top place and none under the lower one moves the card down. */
+	@Test
+	void anElementUnderTheTopMovesTheCardDown() {
+		assertTrue(HudToolbar.lowerPlace(true, false, false, true), "from the top");
+		assertTrue(HudToolbar.lowerPlace(true, false, true, true), "and it stays there");
+	}
+
+	/** EC-HUD-11 (R63): with both places taken the card stays where it is, and a window too short keeps it at the top. */
+	@Test
+	void withBothTakenTheCardStaysAndAShortWindowKeepsTheTop() {
+		assertFalse(HudToolbar.lowerPlace(true, true, false, true), "both taken, at the top: stays at the top");
+		assertTrue(HudToolbar.lowerPlace(true, true, true, true), "both taken, below: stays below");
+		assertFalse(HudToolbar.lowerPlace(true, false, false, false), "too short: the top");
+		assertFalse(HudToolbar.lowerPlace(true, false, true, false), "too short now: back to the top");
+	}
+
+	/** EC-HUD-11 (R63): the lower place's top edge, with its bottom 52 GUI px above the window's bottom edge. */
+	@Test
+	void theLowerPlaceEnds52PxAboveTheBottom() {
+		assertEquals(52, HudToolbar.LOWER_CLEAR);
+		assertEquals(240 - 52 - 46, HudToolbar.lowerTop(240, 46));
+		assertEquals(384 - 52 - 46, HudToolbar.lowerTop(384, 46));
+	}
+
+	/**
+	 * EC-HUD-11 (R63, review fix): the lower place counts only while the card and its hint panel above it clear the top place,
+	 * so the hint never covers the element the card moved away from. 854 x 480 at GUI scale 3 is 160 GUI px high: a 44 px card
+	 * at y 64 with its 34 px hint above would reach the top place's bottom at y 50.
+	 */
+	@Test
+	void theLowerPlaceNeedsRoomForTheHintAboveIt() {
+		assertTrue(HudToolbar.lowerFits(444, 34, 50), "1920 x 1080 at GUI scale 2");
+		assertFalse(HudToolbar.lowerFits(64, 34, 50), "854 x 480 at GUI scale 3");
+		assertTrue(HudToolbar.lowerFits(84, 34, 50), "the hint just touching the top place's bottom edge");
+		assertFalse(HudToolbar.lowerFits(83, 34, 50), "one pixel into it");
 	}
 
 	@Test

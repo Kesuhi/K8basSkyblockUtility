@@ -51,7 +51,8 @@ import java.util.Set;
  * file is written on Save, on a reset and when the editor closes by any route: Esc and an external close
  * save as Save does (R12); only Cancel puts every element back where it was. Needs no world (EC-HUD-08).
  * The buttons and the status line sit in a card at the top centre, so the hotbar stays free, with the
- * instructions in a hint panel below it that fades once the player has started (REQ-HUD-08, R47).
+ * instructions in a hint panel below it that fades once the player has started (REQ-HUD-08, R47). While an element lies under
+ * it there, the card moves above the hotbar with the hint panel above it (EC-HUD-11, R63).
  */
 public final class HudEditorScreen extends WidgetScreen implements SavesOnClose {
 	public static final String TITLE = "Edit HUD layout";
@@ -67,8 +68,9 @@ public final class HudEditorScreen extends WidgetScreen implements SavesOnClose 
 	private static final int BUTTON_GAP = 4;
 	private static final int[] BUTTON_WIDTHS = {90, 80, 60, 60};
 	private static final int BUTTON_HEIGHT = 18;
-	/** The hint panel's gap below the card, in GUI px. */
+	/** The hint panel's gap below the card (above it in its lower place) and its height, in GUI px. */
 	private static final int HINT_GAP = 4;
+	private static final int HINT_HEIGHT = 2 * 12 + 6;
 	static final String NOTHING_SELECTED = "Click a HUD to select it";
 	/** The empty editor's card (REQ-UI-54): its title and its line. */
 	static final String NO_ELEMENTS = "No HUD elements yet";
@@ -103,6 +105,8 @@ public final class HudEditorScreen extends WidgetScreen implements SavesOnClose 
 	private boolean draggedSincePress;
 	/** The toolbar card, {x, y, w, h} in GUI px, as laid out last. */
 	private final int[] card = new int[4];
+	/** Whether the card sits in its lower place, above the hotbar (EC-HUD-11, R63). */
+	private boolean cardLow;
 	/** The hint panel as drawn last, {x, y, w, h} in GUI px, and its opacity then; the card's opacity then. */
 	private final int[] hintPanel = new int[4];
 	private float hintAlpha = 1F;
@@ -227,6 +231,9 @@ public final class HudEditorScreen extends WidgetScreen implements SavesOnClose 
 
 	/**
 	 * REQ-HUD-08: one card centred at the top, 6 GUI px down, the status line over the four buttons; the hotbar stays free.
+	 * EC-HUD-11 (R63): while an element lies under it there and none under its lower place, it sits centred with its bottom
+	 * 52 GUI px above the window's bottom edge, if the window has room for it and the hint panel above it; it moves only
+	 * while no element is dragged or scaled.
 	 */
 	@Override
 	protected void layout() {
@@ -239,7 +246,12 @@ public final class HudEditorScreen extends WidgetScreen implements SavesOnClose 
 		card[2] = Math.min(row + 2 * CARD_PAD, width - 4);
 		card[3] = CARD_PAD + font.lineHeight + 5 + BUTTON_HEIGHT + CARD_PAD;
 		card[0] = (width - card[2]) / 2;
-		card[1] = CARD_TOP;
+		int lowerY = HudToolbar.lowerTop(height, card[3]);
+		boolean lowerFits = HudToolbar.lowerFits(lowerY, HINT_HEIGHT + HINT_GAP, CARD_TOP + card[3]);
+		if (!lowerFits || !(model.dragging() || model.scaling())) {
+			cardLow = HudToolbar.lowerPlace(taken(CARD_TOP), taken(lowerY), cardLow, lowerFits);
+		}
+		card[1] = cardLow ? lowerY : CARD_TOP;
 		int x = card[0] + (card[2] - row) / 2;
 		int y = card[1] + card[3] - CARD_PAD - BUTTON_HEIGHT;
 		for (int i = 0; i < buttons.length; i++) {
@@ -377,18 +389,29 @@ public final class HudEditorScreen extends WidgetScreen implements SavesOnClose 
 		}
 	}
 
+	/** EC-HUD-11 (R63): whether an element reaches into the card's place with its top edge at {@code y}. */
+	private boolean taken(int y) {
+		for (HudElement element : elements) {
+			HudRect rect = model.rect(element.id(), width, height);
+			if (rect.x() < card[0] + card[2] && rect.x() + rect.w() > card[0] && rect.y() < y + card[3] && rect.y() + rect.h() > y) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Whether a rectangle reaches into the toolbar card. */
 	private boolean overCard(HudRect rect) {
 		return rect.x() < card[0] + card[2] && rect.x() + rect.w() > card[0] && rect.y() < card[1] + card[3] && rect.y() + rect.h() > card[1];
 	}
 
-	/** REQ-HUD-08: the instructions in two lines on a panel just below the card, as faded as the toolbar says. */
+	/** REQ-HUD-08: the instructions in two lines on a panel just below the card (above it in its lower place), as faded as the toolbar says. */
 	private void drawHint(GuiGraphicsExtractor graphics, boolean pointerOnCard) {
 		hintAlpha = toolbar.hintAlpha(pointerOnCard);
 		hintPanel[2] = Math.min(Math.max(font.width(HINT_MOVE), font.width(HINT_KEYS)) + 16, width - 4);
-		hintPanel[3] = 2 * 12 + 6;
+		hintPanel[3] = HINT_HEIGHT;
 		hintPanel[0] = (width - hintPanel[2]) / 2;
-		hintPanel[1] = card[1] + card[3] + HINT_GAP;
+		hintPanel[1] = cardLow ? card[1] - HINT_GAP - hintPanel[3] : card[1] + card[3] + HINT_GAP;
 		if (hintAlpha <= 0F) {
 			return;
 		}
