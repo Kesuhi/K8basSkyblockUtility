@@ -32,30 +32,36 @@ class FabricModJsonTest {
 		return VersionPredicate.parse(depends().get(dependency).getAsString()).test(SemanticVersion.parse(version));
 	}
 
+	/** AC-P263-03 [A] (T8.2): the 26.3 build accepts 26.3 only. */
 	@Test
-	void minecraftAcceptsOnly26Point2() throws Exception {
-		assertTrue(accepts("minecraft", "26.2"));
-		assertTrue(accepts("minecraft", "26.2.1"));
-		assertFalse(accepts("minecraft", "26.1.2"));
-		assertFalse(accepts("minecraft", "26.3"));
+	void minecraftAcceptsOnly26Point3() throws Exception {
+		assertTrue(accepts("minecraft", "26.3"));
+		assertFalse(accepts("minecraft", "26.2"));
+		assertFalse(accepts("minecraft", "26.2.1"));
+		assertFalse(accepts("minecraft", "26.4"));
 	}
 
+	/** AC-P263-03, EC-P263-02 (T8.2): 1.0.3 fixes a disconnect on a bad server payload. */
 	@Test
-	void hypixelModApiNeedsAtLeast1Point0Point2() throws Exception {
-		assertTrue(accepts("hypixel-mod-api", "1.0.2"));
-		assertFalse(accepts("hypixel-mod-api", "1.0.1"));
+	void hypixelModApiNeedsAtLeast1Point0Point3() throws Exception {
+		assertTrue(accepts("hypixel-mod-api", "1.0.3"));
+		assertFalse(accepts("hypixel-mod-api", "1.0.2"));
+		// The glue's own version strings, with their build metadata.
+		assertTrue(accepts("hypixel-mod-api", "1.0.3+build.1+mc26.1"));
+		assertFalse(accepts("hypixel-mod-api", "1.0.2+build.1+mc26.1"));
 	}
 
 	@Test
 	void loaderAndLibrariesMatchTheBuild() throws Exception {
 		assertTrue(accepts("fabricloader", "0.19.5"));
 		assertFalse(accepts("fabricloader", "0.19.4"));
-		assertTrue(accepts("fabric-api", "0.161.0"));
-		assertTrue(accepts("render-chest", "1.0.3+26.2"));
+		assertTrue(accepts("fabric-api", "0.170.0+26.3"));
+		assertFalse(accepts("fabric-api", "0.161.0+26.2"));
+		assertTrue(accepts("render-chest", "2.0.0+26.3"));
+		assertFalse(accepts("render-chest", "1.0.3+26.2"));
 		// R29: the settings UI is Kotlin; Fabric Language Kotlin brings its runtime.
 		assertTrue(accepts("fabric-language-kotlin", "1.14.1+kotlin.2.4.20"));
 		assertFalse(accepts("fabric-language-kotlin", "1.14.0+kotlin.2.4.10"));
-		assertFalse(accepts("render-chest", "1.0.2+26.2"));
 	}
 
 	/** AC-UI-20 [R] (T2.6): the settings screen is the mod's own; Cloth Config is neither required nor suggested. */

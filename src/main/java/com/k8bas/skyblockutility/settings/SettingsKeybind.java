@@ -12,7 +12,7 @@ public final class SettingsKeybind {
 	public static final String NAME = "key.k8bas_skyblock_utility.open_settings";
 	public static final KeyMapping OPEN_SETTINGS_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			NAME,
-			InputConstants.Type.KEYSYM,
+			InputConstants.Type.KEYBOARD,
 			InputConstants.UNKNOWN.getValue(),
 			K8basSkyblockUtilityClient.KEY_CATEGORY));
 

@@ -22,6 +22,7 @@ import com.k8bas.skyblockutility.ui.option.RuleGroup;
 import com.k8bas.skyblockutility.ui.option.SearchIndex;
 import com.k8bas.skyblockutility.ui.option.TextOption;
 import com.k8bas.skyblockutility.ui.widget.Widget;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -198,7 +199,7 @@ class RuleCardsTest {
 		List<Widget> widgets = page.widgets();
 		for (int i = widgets.size() - 1; i >= 0; i--) {
 			Widget widget = widgets.get(i);
-			if (widget.inClip(x, y) && widget.press(x, y, 0)) {
+			if (widget.inClip(x, y) && widget.press(x, y, InputConstants.MOUSE_BUTTON_LEFT)) {
 				return widget;
 			}
 		}
@@ -435,7 +436,7 @@ class RuleCardsTest {
 		// Routed as WidgetScreen routes a click: the topmost placed widget that takes it.
 		assertSame(remove, routed(page, remove.x() + 2, remove.y() + 2), "a click on Remove reaches Remove");
 		assertTrue(toggled.isEmpty(), "and does not open or close the rule");
-		assertFalse(header.press(remove.x() + 2, remove.y() + 2, 0), "the header never takes a press in the button's area");
+		assertFalse(header.press(remove.x() + 2, remove.y() + 2, InputConstants.MOUSE_BUTTON_LEFT), "the header never takes a press in the button's area");
 		assertSame(header, routed(page, header.x() + 30, header.y() + 5), "left of it, the header takes the click");
 		assertEquals(List.of(group), toggled);
 
@@ -553,14 +554,14 @@ class RuleCardsTest {
 		page.layout(frame, 0, text -> text.length() * 6, filter);
 		RuleHeaderWidget header = page.header(group);
 		assertTrue(page.widgets().contains(header));
-		assertTrue(header.press(header.x() + 30, header.y() + 5, 0));
+		assertTrue(header.press(header.x() + 30, header.y() + 5, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(List.of(group), toggled);
 		page.layout(frame, 0, text -> text.length() * 6, filter);
 		Option label = group.fields().get(1);
 		assertTrue(page.widgets().contains(page.control(label)), "open: its fields are placed");
 		Widget control = page.control(label);
-		assertTrue(control.press(control.x() + 2, control.y() + 2, 0));
-		header.press(header.x() + 30, header.y() + 5, 0);
+		assertTrue(control.press(control.x() + 2, control.y() + 2, InputConstants.MOUSE_BUTTON_LEFT));
+		header.press(header.x() + 30, header.y() + 5, InputConstants.MOUSE_BUTTON_LEFT);
 		page.layout(frame, 0, text -> text.length() * 6, filter);
 		assertFalse(page.widgets().contains(page.control(label)), "closed: gone from the page");
 		assertFalse(page.control(label).showing(), "and hidden");

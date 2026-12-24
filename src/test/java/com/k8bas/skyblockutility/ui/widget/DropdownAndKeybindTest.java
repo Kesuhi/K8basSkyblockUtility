@@ -6,6 +6,7 @@ import com.k8bas.skyblockutility.ui.option.Keybind;
 import com.k8bas.skyblockutility.ui.option.OptionText;
 import com.k8bas.skyblockutility.ui.render.UiClock;
 import com.k8bas.skyblockutility.ui.render.UiTime;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -117,16 +118,16 @@ class DropdownAndKeybindTest {
 		FakeHost host = new FakeHost();
 		Dropdown<String> dropdown = new Dropdown<>(choice, host, () -> { });
 		dropdown.setBounds(10, 20, 100, 16);
-		assertTrue(dropdown.press(20, 25, 0));
+		assertTrue(dropdown.press(20, 25, InputConstants.MOUSE_BUTTON_LEFT));
 		Overlay list = host.overlay;
 		assertNotNull(list, "a press opens the list");
 		list.layout(320, 240);
 		Widget rows = list.widgets().get(0);
 		// Rows start right under the box (y 36); the third row is 64..78.
-		assertTrue(rows.press(20, 70, 0));
+		assertTrue(rows.press(20, 70, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals("Alpha", value[0]);
 		assertNull(host.overlay, "a pick closes the list");
-		assertFalse(dropdown.press(20, 25, 1), "only the left button opens it");
+		assertFalse(dropdown.press(20, 25, InputConstants.MOUSE_BUTTON_RIGHT), "only the left button opens it");
 	}
 
 	// --- Keybind conflicts and capture ---
@@ -164,14 +165,14 @@ class DropdownAndKeybindTest {
 		capture.onKey("key.keyboard.escape", true);
 		assertEquals(Keybind.UNBOUND, target.bound, "Esc unbinds");
 		capture.arm();
-		capture.onMouse(0, "key.mouse.left");
+		capture.onMouse(InputConstants.MOUSE_BUTTON_LEFT, "key.mouse.left");
 		assertEquals(Keybind.UNBOUND, target.bound, "a left click cancels without binding attack");
 		assertFalse(capture.armed());
 		capture.arm();
-		capture.onMouse(1, "key.mouse.right");
+		capture.onMouse(InputConstants.MOUSE_BUTTON_RIGHT, "key.mouse.right");
 		assertEquals("key.keyboard.j", target.bound, "a right click resets to the default");
 		capture.arm();
-		capture.onMouse(3, "key.mouse.4");
+		capture.onMouse(InputConstants.MOUSE_BUTTON_4, "key.mouse.4");
 		assertEquals("key.mouse.4", target.bound, "a side button binds");
 		assertEquals(4, target.binds);
 	}
@@ -181,16 +182,16 @@ class DropdownAndKeybindTest {
 		FakeTarget target = new FakeTarget("key.keyboard.k", "key.keyboard.j");
 		KeybindButton button = new KeybindButton(target, () -> List.of(), name -> name, () -> { });
 		button.setBounds(0, 0, 80, 16);
-		assertTrue(button.press(10, 8, 0));
+		assertTrue(button.press(10, 8, InputConstants.MOUSE_BUTTON_LEFT));
 		assertTrue(button.wantsKeyboard(), "armed: it wants the next key");
 		assertFalse(button.usesTextInput(), "not a text box: the input method stays off");
 		button.captureKey("key.keyboard.f8", false);
 		assertEquals("key.keyboard.f8", target.bound);
 		assertFalse(button.wantsKeyboard());
-		assertTrue(button.press(10, 8, 1));
+		assertTrue(button.press(10, 8, InputConstants.MOUSE_BUTTON_RIGHT));
 		assertEquals("key.keyboard.j", target.bound, "right click resets to the default, not to unbound");
 		assertFalse(button.wantsKeyboard(), "and does not arm");
-		button.press(10, 8, 0);
+		button.press(10, 8, InputConstants.MOUSE_BUTTON_LEFT);
 		button.setFocused(false);
 		assertFalse(button.wantsKeyboard(), "losing the focus cancels the capture");
 	}

@@ -46,12 +46,13 @@ class MarkerTest {
 	}
 
 	/**
-	 * REQ-MARK-03: a see-through label is drawn after the Improved Transparency composite, so no
-	 * translucent terrain covers it; a depth-tested one right after translucent terrain.
+	 * REQ-MARK-03, REQ-P263-06: a see-through label is drawn after the Improved Transparency composite, so no
+	 * translucent terrain covers it; a depth-tested one right after translucent terrain. On 26.3 the see-through
+	 * pass is SEE_THROUGH_NAME_TAGS: ALWAYS_ON_TOP would clear the main depth buffer in every frame with a label.
 	 */
 	@Test
 	void seeThroughLabelsAreDrawnAfterEverythingElseInTheLevel() {
-		assertSame(SubmitRenderPhases.ALWAYS_ON_TOP, WorldMarkers.labelPhase(true));
+		assertSame(SubmitRenderPhases.SEE_THROUGH_NAME_TAGS, WorldMarkers.labelPhase(true));
 		assertSame(SubmitRenderPhases.AFTER_TERRAIN, WorldMarkers.labelPhase(false));
 	}
 

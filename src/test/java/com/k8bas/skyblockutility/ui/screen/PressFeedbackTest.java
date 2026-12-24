@@ -11,6 +11,7 @@ import com.k8bas.skyblockutility.ui.render.UiClock;
 import com.k8bas.skyblockutility.ui.render.UiTime;
 import com.k8bas.skyblockutility.ui.widget.ToggleSwitch;
 import com.k8bas.skyblockutility.ui.widget.Widget;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,7 +65,7 @@ class PressFeedbackTest {
 
 	private void check(Widget widget, int x, int y, String what) {
 		assertEquals(0F, widget.pressLook(x, y), what + ": not pressed");
-		assertTrue(widget.press(x, y, 0), what + " takes the press");
+		assertTrue(widget.press(x, y, InputConstants.MOUSE_BUTTON_LEFT), what + " takes the press");
 		assertEquals(1F, widget.pressLook(x, y), what + ": pressed at once");
 		now[0] += 400;
 		assertEquals(1F, widget.pressLook(x, y), what + ": while held");
@@ -76,7 +77,7 @@ class PressFeedbackTest {
 		now[0] += 75;
 		assertEquals(0F, widget.pressLook(x, y), what + ": 150 ms after");
 		// Held, then the pointer leaves it: the look eases away as after a release.
-		widget.press(x, y, 0);
+		widget.press(x, y, InputConstants.MOUSE_BUTTON_LEFT);
 		widget.pressLook(x, y);
 		assertEquals(1F, widget.pressLook(x, y));
 		widget.pressLook(-50, -50);
@@ -93,17 +94,17 @@ class PressFeedbackTest {
 		ToggleSwitch toggleSwitch = new ToggleSwitch(toggle().binding(), () -> { }, UiClock.SOURCE);
 		toggleSwitch.setBounds(200, 10, ToggleSwitch.WIDTH, ToggleSwitch.HEIGHT);
 		toggleSwitch.setEnabled(false);
-		toggleSwitch.press(205, 15, 0);
+		toggleSwitch.press(205, 15, InputConstants.MOUSE_BUTTON_LEFT);
 		assertEquals(0F, toggleSwitch.pressLook(205, 15));
 		OptionCard card = new OptionCard(toggle(), toggleSwitch);
 		card.setBounds(0, 0, 300, 40);
 		card.setEnabled(false);
-		card.press(20, 20, 0);
+		card.press(20, 20, InputConstants.MOUSE_BUTTON_LEFT);
 		assertEquals(0F, card.pressLook(20, 20));
 		// Held while enabled, then disabled: the look goes as after a release.
 		RuleHeaderWidget header = new RuleHeaderWidget(rule(), () -> { });
 		header.setBounds(0, 50, 300, 24);
-		header.press(20, 60, 0);
+		header.press(20, 60, InputConstants.MOUSE_BUTTON_LEFT);
 		assertEquals(1F, header.pressLook(20, 60));
 		header.setEnabled(false);
 		// The next frame draws it disabled; its look eases away from there.
@@ -117,7 +118,7 @@ class PressFeedbackTest {
 		motion[0] = false;
 		RuleHeaderWidget header = new RuleHeaderWidget(rule(), () -> { });
 		header.setBounds(0, 50, 300, 24);
-		header.press(20, 60, 0);
+		header.press(20, 60, InputConstants.MOUSE_BUTTON_LEFT);
 		assertEquals(1F, header.pressLook(20, 60));
 		header.release(20, 60);
 		assertEquals(0F, header.pressLook(20, 60), "0 ms after the release");

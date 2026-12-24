@@ -10,6 +10,7 @@ import com.k8bas.skyblockutility.ui.option.Option;
 import com.k8bas.skyblockutility.ui.option.SearchIndex;
 import com.k8bas.skyblockutility.ui.option.Toggle;
 import com.k8bas.skyblockutility.ui.widget.Widget;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -122,7 +123,7 @@ class ChecklistTest {
 		assertTrue(button.focusable(), "a keyboard stop");
 		assertEquals("6/10", button.label());
 		assertEquals(com.k8bas.skyblockutility.ui.render.IconShapes.Icon.CHEVRON_DOWN, button.chevron(), "closed: pointing down");
-		assertTrue(button.press(12, 12, 0), "a click");
+		assertTrue(button.press(12, 12, InputConstants.MOUSE_BUTTON_LEFT), "a click");
 		button.release(12, 12);
 		assertTrue(open[0], "opens it");
 		assertEquals(com.k8bas.skyblockutility.ui.render.IconShapes.Icon.CHEVRON_UP, button.chevron(), "open: pointing up");
@@ -137,7 +138,7 @@ class ChecklistTest {
 		assertTrue(button.navKey(com.k8bas.skyblockutility.ui.widget.NavKey.LEFT, false));
 		assertFalse(open[0], "Left closes it");
 		assertEquals(4, clicks.size(), "a click sound each time it opens or closes");
-		assertFalse(button.press(12, 12, 1), "not the right button");
+		assertFalse(button.press(12, 12, InputConstants.MOUSE_BUTTON_RIGHT), "not the right button");
 		button.setEnabled(false);
 		assertFalse(button.activate(), "disabled: nothing");
 		assertFalse(open[0]);
@@ -234,13 +235,13 @@ class ChecklistTest {
 		assertNotNull(toMax);
 		assertTrue(toMax.isDimmed() && toMax.isEnabled(), "the tracker is OFF: dimmed, still editable (REQ-UI-05)");
 		assertTrue(toMax.focusable());
-		assertTrue(toMax.press(toMax.x() + toMax.width() - 4, toMax.y() + 2, 0), "a click anywhere on the row");
+		assertTrue(toMax.press(toMax.x() + toMax.width() - 4, toMax.y() + 2, InputConstants.MOUSE_BUTTON_LEFT), "a click anywhere on the row");
 		toMax.release(toMax.x() + toMax.width() - 4, toMax.y() + 2);
 		assertTrue(config.lineToMax, "flipped To max on");
 		assertTrue(toMax.activate(), "Space or Enter");
 		assertFalse(config.lineToMax, "and off again");
 		assertEquals(2, clicks.size(), "a click sound each time");
-		assertFalse(toMax.press(toMax.x() + 4, toMax.y() + 2, 1), "not the right button");
+		assertFalse(toMax.press(toMax.x() + 4, toMax.y() + 2, InputConstants.MOUSE_BUTTON_RIGHT), "not the right button");
 		assertEquals(item(lines, "to_max").text().description(), toMax.tooltipAt(toMax.x() + 4, toMax.y() + 2), "its tooltip is the item's description");
 	}
 

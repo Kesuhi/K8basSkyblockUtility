@@ -3,6 +3,7 @@ package com.k8bas.skyblockutility.ui.widget;
 import com.k8bas.skyblockutility.ui.option.Binding;
 import com.k8bas.skyblockutility.ui.option.Choice;
 import com.k8bas.skyblockutility.ui.option.OptionText;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.junit.jupiter.api.Test;
@@ -46,7 +47,7 @@ class KeyboardControlsTest {
 		GradientSlider gradient = new GradientSlider(() -> set[0], v -> set[0] = v, step -> step, false);
 		gradient.setBounds(0, 0, 110, 10);
 		int half = Slider.KNOB_SIZE / 2;
-		gradient.press(half, 5, 0);
+		gradient.press(half, 5, InputConstants.MOUSE_BUTTON_LEFT);
 		assertEquals(0F, set[0], 1e-6, "the left end");
 		gradient.drag(110 - half, 5);
 		assertEquals(1F, set[0], 1e-6, "the right end");
@@ -66,7 +67,7 @@ class KeyboardControlsTest {
 		area.setScroll(area.maxScroll());
 		var thumb = area.thumb();
 		assertEquals(196, thumb.offset() + thumb.length(), "at the bottom the thumb ends 4 GUI px up");
-		assertTrue(area.press(298, 199, 0), "a press below the track still takes the scrollbar");
+		assertTrue(area.press(298, 199, InputConstants.MOUSE_BUTTON_LEFT), "a press below the track still takes the scrollbar");
 		area.release(298, 199);
 	}
 
@@ -77,24 +78,24 @@ class KeyboardControlsTest {
 		GradientSlider gradient = new GradientSlider(() -> set[0], v -> set[0] = v, step -> step, false);
 		gradient.setBounds(0, 0, 100, 10);
 		assertFalse(gradient.blocksWheel());
-		assertTrue(gradient.press(50, 5, 0));
+		assertTrue(gradient.press(50, 5, InputConstants.MOUSE_BUTTON_LEFT));
 		assertTrue(gradient.blocksWheel(), "the gradient slider while dragged");
 		gradient.release(50, 5);
 		assertFalse(gradient.blocksWheel());
 		ScrollArea area = new ScrollArea();
 		area.setBounds(0, 0, 300, 200);
 		area.setContentHeight(2000);
-		assertTrue(area.press(298, 2, 0), "the thumb");
+		assertTrue(area.press(298, 2, InputConstants.MOUSE_BUTTON_LEFT), "the thumb");
 		assertTrue(area.blocksWheel(), "a region while its thumb is dragged");
 		area.release(298, 2);
 		assertFalse(area.blocksWheel());
 		VirtualList list = new VirtualList(18, () -> 5000, (graphics, font, index, x, y, w, h, hovered) -> { }, index -> { });
 		list.setBounds(0, 0, 160, 200);
-		assertTrue(list.press(158, 2, 0));
+		assertTrue(list.press(158, 2, InputConstants.MOUSE_BUTTON_LEFT));
 		assertTrue(list.blocksWheel(), "a list while its thumb is dragged");
 		list.release(158, 2);
 		assertFalse(list.blocksWheel());
-		assertTrue(list.press(50, 2, 0), "a row");
+		assertTrue(list.press(50, 2, InputConstants.MOUSE_BUTTON_LEFT), "a row");
 		assertFalse(list.blocksWheel(), "a press on a row does not");
 	}
 	private int clicks;

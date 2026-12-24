@@ -2,6 +2,7 @@ package com.k8bas.skyblockutility.ui.widget;
 
 import com.k8bas.skyblockutility.ui.render.Shapes;
 import com.k8bas.skyblockutility.ui.render.Theme;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -50,7 +51,7 @@ final class GradientSlider extends Widget {
 
 	@Override
 	public boolean press(double mouseX, double mouseY, int button) {
-		if (button != 0 || !contains(mouseX, mouseY)) {
+		if (button != InputConstants.MOUSE_BUTTON_LEFT || !contains(mouseX, mouseY)) {
 			return false;
 		}
 		dragging = true;

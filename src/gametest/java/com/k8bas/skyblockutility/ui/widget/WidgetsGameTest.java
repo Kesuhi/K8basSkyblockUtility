@@ -11,7 +11,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.input.KeyEvent;
+import org.lwjgl.sdl.SDLKeycode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -365,7 +366,7 @@ public class WidgetsGameTest implements FabricClientGameTest {
 			context.runOnClient(client -> screen(client.gui.screen()).setDecimal(100));
 			if (!state.equals("idle")) {
 				pointAt(context, state.endsWith("knob") ? WidgetTestScreen::liveKnob : screen -> screen.sliderPoint(0.8));
-				context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+				context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 				context.waitTicks(2);
 			}
 			long value = decimal(context);
@@ -399,7 +400,7 @@ public class WidgetsGameTest implements FabricClientGameTest {
 		context.runOnClient(client -> screen(client.gui.screen()).setDecimal(100));
 		int commits = context.computeOnClient(client -> screen(client.gui.screen()).decimalCommits);
 		pointAt(context, WidgetTestScreen::liveKnob);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		pointAt(context, screen -> screen.sliderPoint(0.6));
 		long held = decimal(context);
@@ -410,17 +411,17 @@ public class WidgetsGameTest implements FabricClientGameTest {
 		long off = decimal(context);
 		scroll = notches(context, 3);
 		check(scroll == WidgetTestScreen.PAGE_START && decimal(context) == off, "and off it: " + scroll + ", " + decimal(context));
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		check(context.computeOnClient(client -> screen(client.gui.screen()).decimalCommits) == commits + 1, "the drag is committed once");
 		// A press on the track away from the knob moves the knob there and starts a drag.
 		context.runOnClient(client -> screen(client.gui.screen()).setDecimal(100));
 		pointAt(context, screen -> screen.sliderPoint(0.9));
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		boolean dragging = context.computeOnClient(client -> screen(client.gui.screen()).sliderDragging());
 		long moved = decimal(context);
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		check(dragging && moved > 250, "a press on the track moves the knob there (" + moved + ") and starts a drag (" + dragging + ")");
 		setPage(context, WidgetTestScreen.PAGE_START);
@@ -477,14 +478,14 @@ public class WidgetsGameTest implements FabricClientGameTest {
 		context.getInput().setCursorPos(start[0], start[1]);
 		context.waitTicks(2);
 		PointerProbe.check(context, PointerShape.HAND, "the live slider");
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		try {
 			context.waitTicks(2);
 			PointerProbe.check(context, PointerShape.RESIZE_HORIZONTAL, "the live slider, pressed");
 			PointerProbe.move(context, 400, 300);
 			PointerProbe.check(context, PointerShape.RESIZE_HORIZONTAL, "the live slider, dragged far off its track");
 		} finally {
-			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTicks(2);
 		}
 		PointerProbe.check(context, PointerShape.DEFAULT, "empty space after the release");
@@ -501,7 +502,7 @@ public class WidgetsGameTest implements FabricClientGameTest {
 		int[] again = context.computeOnClient(client -> screen(client.gui.screen()).sliderPoint(0.5));
 		context.getInput().setCursorPos(again[0], again[1]);
 		context.waitTicks(2);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		PointerProbe.check(context, PointerShape.RESIZE_HORIZONTAL, "the live slider, pressed, before the screen closes");
 		try {
@@ -510,7 +511,7 @@ public class WidgetsGameTest implements FabricClientGameTest {
 			check(PointerProbe.windowCursor(context) == com.mojang.blaze3d.platform.cursor.CursorType.DEFAULT,
 					"closed during a slider drag, the window's cursor is the default: " + PointerProbe.windowCursor(context));
 		} finally {
-			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTick();
 		}
 		LOGGER.info("pointer shapes on the widget test screen: hand, I-beam, arrow when disabled, horizontal resize while dragged; the default after a close");
@@ -571,7 +572,7 @@ public class WidgetsGameTest implements FabricClientGameTest {
 		context.getInput().setCursorPos(start[0], start[1]);
 		context.waitTick();
 		int commitsBefore = context.computeOnClient(client -> screen(client.gui.screen()).decimalCommits);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		for (double fraction = 0.2; fraction <= 0.9; fraction += 0.1) {
 			double f = fraction;
@@ -584,7 +585,7 @@ public class WidgetsGameTest implements FabricClientGameTest {
 		// AC-UI-47 (REQ-UI-46, T3.36): while dragged its value is in the accent colour, and not after the release.
 		int accentWhileDragged = accentPixels(context.takeScreenshot("t3.36-slider-dragged"), context);
 		double atEnd = context.computeOnClient(client -> screen(client.gui.screen()).decimalValue) / 100.0;
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		int afterRelease = context.computeOnClient(client -> screen(client.gui.screen()).decimalCommits);
 		int accentReleased = accentPixels(context.takeScreenshot("t3.36-slider-released"), context);
@@ -602,21 +603,41 @@ public class WidgetsGameTest implements FabricClientGameTest {
 	private static void typingAndShortcuts(ClientGameTestContext context) {
 		int[] centres = context.computeOnClient(client -> screen(client.gui.screen()).liveCentres());
 		context.getInput().setCursorPos(centres[2], centres[3]);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		check(context.computeOnClient(client -> screen(client.gui.screen()).probeFocused()), "a click focuses the field");
 		context.getInput().typeChars("hello world");
 		context.getInput().holdControl();
-		context.getInput().pressKey(GLFW.GLFW_KEY_A);
+		context.getInput().pressKey(InputConstants.KEY_A);
 		context.getInput().releaseControl();
 		context.waitTick();
 		String selected = context.computeOnClient(client -> screen(client.gui.screen()).probeSelection());
-		context.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE);
+		context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
 		context.waitTick();
 		String after = context.computeOnClient(client -> screen(client.gui.screen()).probeText());
 		LOGGER.info("text field: Ctrl+A selected \"{}\", after Backspace \"{}\"", selected, after);
 		check("hello world".equals(selected), "Ctrl+A selects all: " + selected);
 		check(after.isEmpty(), "Backspace deletes the selection: " + after);
+		// AC-P263-11 [C] (REQ-P263-10, R63): on AZERTY the physical Q key carries "a" and the physical A key "q". The machine's
+		// layout is fixed, so the screen gets the key events SDL would send there: Ctrl on the physical A selects nothing, Ctrl
+		// on the physical Q selects all, as in 26.3's own text fields.
+		context.getInput().typeChars("azerty");
+		context.waitTick();
+		context.runOnClient(client -> {
+			KeyEvent physicalAKey = new KeyEvent(InputConstants.KEY_A, SDLKeycode.SDLK_Q, InputConstants.MOD_CONTROL);
+			client.gui.screen().keyPressed(physicalAKey);
+			client.gui.screen().keyReleased(physicalAKey);
+		});
+		String physicalA = context.computeOnClient(client -> screen(client.gui.screen()).probeSelection());
+		context.runOnClient(client -> {
+			KeyEvent physicalQKey = new KeyEvent(InputConstants.KEY_Q, SDLKeycode.SDLK_A, InputConstants.MOD_CONTROL);
+			client.gui.screen().keyPressed(physicalQKey);
+			client.gui.screen().keyReleased(physicalQKey);
+		});
+		String physicalQ = context.computeOnClient(client -> screen(client.gui.screen()).probeSelection());
+		LOGGER.info("text field on AZERTY: Ctrl on the physical A selected \"{}\", on the physical Q \"{}\"", physicalA, physicalQ);
+		check(physicalA.isEmpty(), "Ctrl on the physical A key, \"q\" on AZERTY, selects nothing: \"" + physicalA + "\"");
+		check("azerty".equals(physicalQ), "Ctrl on the physical Q key, \"a\" on AZERTY, selects all: \"" + physicalQ + "\"");
 	}
 
 	/** AC-UI-05 [C]. */
@@ -625,7 +646,7 @@ public class WidgetsGameTest implements FabricClientGameTest {
 			singleplayer.getConnection().waitForChunksRender();
 			KeyMapping openSettings = SettingsKeybind.OPEN_SETTINGS_KEY;
 			context.runOnClient(client -> {
-				openSettings.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_KP_7));
+				openSettings.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_NUMPAD7));
 				KeyMapping.resetMapping();
 			});
 			try {
@@ -635,23 +656,23 @@ public class WidgetsGameTest implements FabricClientGameTest {
 				context.waitTicks(2);
 				// The control: with no field focused, F3 on this screen toggles the debug overlay.
 				boolean overlayBefore = context.computeOnClient(client -> client.debugEntries.isOverlayVisible());
-				context.getInput().pressKey(GLFW.GLFW_KEY_F3);
+				context.getInput().pressKey(InputConstants.KEY_F3);
 				context.waitTicks(2);
 				boolean overlayUnfocused = context.computeOnClient(client -> client.debugEntries.isOverlayVisible());
 				check(overlayUnfocused != overlayBefore, "control: F3 toggles the debug overlay while no field is focused");
-				context.getInput().pressKey(GLFW.GLFW_KEY_F3);
+				context.getInput().pressKey(InputConstants.KEY_F3);
 				context.waitTicks(2);
 				int[] centres = context.computeOnClient(client -> screen(client.gui.screen()).liveCentres());
 				context.getInput().setCursorPos(centres[2], centres[3]);
 				context.waitTick();
-				context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+				context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 				context.waitTick();
 				check(context.computeOnClient(client -> screen(client.gui.screen()).probeFocused()), "the field is focused");
 				context.getInput().pressKey(options -> options.keyInventory);
 				context.getInput().typeChars("e");
 				context.getInput().pressKey(openSettings);
 				boolean overlayFocusedBefore = context.computeOnClient(client -> client.debugEntries.isOverlayVisible());
-				context.getInput().pressKey(GLFW.GLFW_KEY_F3);
+				context.getInput().pressKey(InputConstants.KEY_F3);
 				context.waitTicks(3);
 				boolean overlayFocusedAfter = context.computeOnClient(client -> client.debugEntries.isOverlayVisible());
 				check(overlayFocusedAfter == overlayFocusedBefore, "a focused field takes F3: the debug overlay does not toggle");
@@ -660,11 +681,11 @@ public class WidgetsGameTest implements FabricClientGameTest {
 				String typed = context.computeOnClient(client -> screen(client.gui.screen()).probeText());
 				check("e".equals(typed), "E went into the field: " + typed);
 
-				context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+				context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 				context.waitTicks(2);
 				Screen afterEscape = context.computeOnClient(client -> client.gui.screen());
 				check(afterEscape instanceof WidgetTestScreen && !screen(afterEscape).probeFocused(), "the first Esc leaves the field and keeps the screen");
-				context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+				context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 				context.waitFor(client -> client.gui.screen() == null, 40);
 				LOGGER.info("focused field: keys taken, \"{}\" typed, Esc left the field, the second Esc closed the screen", typed);
 			} finally {

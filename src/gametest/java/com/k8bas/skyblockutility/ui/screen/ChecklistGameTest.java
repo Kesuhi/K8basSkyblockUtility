@@ -11,10 +11,10 @@ import com.k8bas.skyblockutility.ui.option.Category;
 import com.k8bas.skyblockutility.ui.option.Checklist;
 import com.k8bas.skyblockutility.ui.option.Toggle;
 import com.k8bas.skyblockutility.ui.render.Theme;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -99,7 +99,7 @@ public class ChecklistGameTest implements FabricClientGameTest {
 			check(preview.stream().anyMatch(line -> line.startsWith("§7To max: ")), "the HUD preview shows it (AC-BEST-07): " + preview);
 
 			// Space acts on the row the click left the keyboard's place on.
-			context.getInput().pressKey(GLFW.GLFW_KEY_SPACE);
+			context.getInput().pressKey(InputConstants.KEY_SPACE);
 			// As a real Space press: its character follows the key, and the screen types it nowhere.
 			context.getInput().typeChar(' ');
 			context.waitTicks(2);
@@ -135,9 +135,9 @@ public class ChecklistGameTest implements FabricClientGameTest {
 			check(marks.size() == 1 && marks.get(0)[2] == width, "the label's match is marked, " + width + " GUI px: "
 					+ marks.stream().map(java.util.Arrays::toString).toList());
 			context.getInput().holdControl();
-			context.getInput().pressKey(GLFW.GLFW_KEY_A);
+			context.getInput().pressKey(InputConstants.KEY_A);
 			context.getInput().releaseControl();
-			context.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE);
+			context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
 			context.waitTicks(3);
 			check(checkRows(context).isEmpty(), "the search cleared, the list it opened is closed again");
 			// A query only in the card's own title shows the card, with the list closed.

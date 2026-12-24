@@ -26,10 +26,10 @@ import com.k8bas.skyblockutility.ui.widget.Slider;
 import com.k8bas.skyblockutility.ui.widget.TextField;
 import com.k8bas.skyblockutility.ui.widget.VirtualList;
 import com.k8bas.skyblockutility.ui.widget.Widget;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -275,7 +275,7 @@ public class UiReviewMatrixGameTest implements FabricClientGameTest {
 		boolean mobsOn = context.computeOnClient(client -> toggleOption(client, "mob_highlighter.enabled").binding().get());
 		context.getInput().setCursorPos(card[0], card[1]);
 		context.waitTicks(2);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> toggleOption(client, "mob_highlighter.enabled").binding().get()) != mobsOn, tag + ": the press reached the card");
 		float pressLook = context.computeOnClient(client -> {
@@ -284,9 +284,9 @@ public class UiReviewMatrixGameTest implements FabricClientGameTest {
 		});
 		check(pressLook == 1F, tag + ": the held card looks pressed: " + pressLook);
 		checkImage(context, config, smooth, tag + "-held-card", false, false);
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		context.getInput().setCursorPos(1, 1);
 		context.waitTicks(2);
@@ -361,7 +361,7 @@ public class UiReviewMatrixGameTest implements FabricClientGameTest {
 				return window(client, widget.x() + widget.width() / 3, widget.y() + widget.height() / 2);
 			});
 			context.getInput().setCursorPos(header[0], header[1]);
-			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTick();
 			clock.addAndGet(75);
 			context.getInput().setCursorPos(1, 1);
@@ -711,7 +711,7 @@ public class UiReviewMatrixGameTest implements FabricClientGameTest {
 			int row = folder;
 			context.runOnClient(client -> {
 				VirtualList list = ((DatabasePickerOverlay) screen(client).overlay()).list();
-				list.press(list.x() + 10, list.y() + list.rows().rowTop(row) + 4, 0);
+				list.press(list.x() + 10, list.y() + list.rows().rowTop(row) + 4, InputConstants.MOUSE_BUTTON_LEFT);
 				list.release(list.x() + 10, list.y() + list.rows().rowTop(row) + 4);
 			});
 			context.waitTicks(2);
@@ -906,7 +906,7 @@ public class UiReviewMatrixGameTest implements FabricClientGameTest {
 		});
 		context.waitTicks(3);
 		for (int i = 0; i < 3; i++) {
-			context.getInput().pressKey(GLFW.GLFW_KEY_TAB);
+			context.getInput().pressKey(InputConstants.KEY_TAB);
 			context.waitTicks(1);
 		}
 		context.waitTicks(2);
@@ -940,7 +940,7 @@ public class UiReviewMatrixGameTest implements FabricClientGameTest {
 		});
 		context.getInput().setCursorPos(header[0], header[1]);
 		context.waitTicks(1);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.getInput().setCursorPos(1, 1);
 		context.waitTicks(2);
 	}
@@ -961,14 +961,14 @@ public class UiReviewMatrixGameTest implements FabricClientGameTest {
 		});
 		context.getInput().setCursorPos(at[0], at[1]);
 		context.waitTicks(2);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.getInput().setCursorPos(1, 1);
 		context.waitTicks(3);
 		check(context.computeOnClient(client -> screen(client).overlay()) != null, optionId + ": its overlay opened");
 	}
 
 	private static void close(ClientGameTestContext context) {
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> screen(client).overlay()) == null, "Esc closed the overlay");
 		showFishingSliders(context);

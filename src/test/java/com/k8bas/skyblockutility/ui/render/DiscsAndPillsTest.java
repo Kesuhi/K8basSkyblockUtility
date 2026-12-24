@@ -1,9 +1,9 @@
 package com.k8bas.skyblockutility.ui.render;
 
 import com.mojang.blaze3d.systems.SamplerCache;
-import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.joml.Matrix3x2f;
 import org.junit.jupiter.api.Test;
@@ -403,7 +403,7 @@ class DiscsAndPillsTest {
 	}
 
 	/** A sampler that is never bound: only its identity is checked. */
-	private static final class FakeSampler extends GpuSampler {
+	private static final class FakeSampler implements GpuSampler {
 		@Override
 		public AddressMode getAddressModeU() {
 			return AddressMode.CLAMP_TO_EDGE;
@@ -432,6 +432,11 @@ class DiscsAndPillsTest {
 		@Override
 		public OptionalDouble getMaxLod() {
 			return OptionalDouble.of(0);
+		}
+
+		@Override
+		public boolean isClosed() {
+			return false;
 		}
 
 		@Override

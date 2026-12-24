@@ -1,6 +1,7 @@
 package com.k8bas.skyblockutility.ui.widget;
 
 import com.k8bas.skyblockutility.ui.option.Keybind;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Capturing a binding (REQ-UI-14, R27): once armed, the next key binds and Esc unbinds; a left click
@@ -35,10 +36,10 @@ public final class KeyCapture {
 	/** @param mouseKeyName the button's options.txt name, e.g. "key.mouse.4" */
 	public void onMouse(int button, String mouseKeyName) {
 		armed = false;
-		if (button == 0) {
+		if (button == InputConstants.MOUSE_BUTTON_LEFT) {
 			return;
 		}
-		target.bind(button == 1 ? target.defaultKey() : mouseKeyName);
+		target.bind(button == InputConstants.MOUSE_BUTTON_RIGHT ? target.defaultKey() : mouseKeyName);
 	}
 
 	public void reset() {

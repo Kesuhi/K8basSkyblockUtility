@@ -8,6 +8,7 @@ import com.k8bas.skyblockutility.ui.render.Shapes;
 import com.k8bas.skyblockutility.ui.render.Theme;
 import com.k8bas.skyblockutility.ui.render.UiClock;
 import com.k8bas.skyblockutility.ui.render.UiText;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -136,7 +137,7 @@ public final class TextField extends Widget {
 
 	@Override
 	public boolean press(double mouseX, double mouseY, int button) {
-		if (!enabled || button != 0 || !contains(mouseX, mouseY)) {
+		if (!enabled || button != InputConstants.MOUSE_BUTTON_LEFT || !contains(mouseX, mouseY)) {
 			return false;
 		}
 		model.moveTo(indexAt(mouseX), false);

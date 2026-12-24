@@ -20,10 +20,10 @@ import com.k8bas.skyblockutility.ui.widget.ScrollArea;
 import com.k8bas.skyblockutility.ui.widget.Slider;
 import com.k8bas.skyblockutility.ui.widget.ToggleSwitch;
 import com.k8bas.skyblockutility.ui.widget.Widget;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -101,7 +101,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 			overlaysFadeOut(context, clock);
 			growingShapesBorrowMasks(context, clock);
 			ruleCardsOpenAndClose(context, clock, time);
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(2);
 			check(!(context.computeOnClient(client -> client.gui.screen()) instanceof ConfigScreen), "Esc closes the screen");
 			withAnimationsOff(context, clock);
@@ -345,7 +345,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 			context.getInput().setCursorPos(context.computeOnClient(client -> window(title[0], title[1]))[0],
 					context.computeOnClient(client -> window(title[0], title[1]))[1]);
 			context.waitTicks(2);
-			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			// The first frame after the click.
 			context.waitTick();
 			Path shot = context.takeScreenshot("t3.24-animations-off-toggle");
@@ -383,7 +383,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 			int later = pixel(context, laterFrame, inList[0], inList[1]);
 			check(first == later, "with Animations OFF the list is fully drawn at once: " + Integer.toHexString(first) + ", later "
 					+ Integer.toHexString(later));
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(2);
 			context.runOnClient(client -> screen(client).select(Category.HIGHLIGHTS));
 			context.waitTicks(2);
@@ -553,7 +553,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 		int from = -1;
 		int goal = -1;
 		for (int i = 0; i < 80 && goal <= from; i++) {
-			context.getInput().pressKey(GLFW.GLFW_KEY_TAB);
+			context.getInput().pressKey(InputConstants.KEY_TAB);
 			context.waitTicks(2);
 			from = context.computeOnClient(client -> onScreen(time, () -> screen(client).scrollArea().scroll()));
 			goal = context.computeOnClient(client -> onScreen(time, () -> screen(client).scrollArea().target()));
@@ -598,19 +598,19 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 		context.waitTicks(2);
 		boolean reached = false;
 		for (int i = 0; i < 40 && !reached; i++) {
-			context.getInput().pressKey(GLFW.GLFW_KEY_TAB);
+			context.getInput().pressKey(InputConstants.KEY_TAB);
 			context.waitTicks(2);
 			reached = context.computeOnClient(client -> screen(client).navFocus() == screen(client).page().control(choiceRow(screen(client)).option()));
 		}
 		check(reached, "Tab reached the dropdown");
 		check(context.computeOnClient(client -> onScreen(time, () -> screen(client).scrollArea().scroll()
 				!= screen(client).scrollArea().target())), "its reveal would glide on the still clock");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+		context.getInput().pressKey(InputConstants.KEY_RETURN);
 		context.waitTicks(3);
 		check(context.computeOnClient(client -> screen(client).overlay()) != null, "the list Enter opened stays open");
 		check(context.computeOnClient(client -> onScreen(time, () -> screen(client).scrollArea().scroll()
 				== screen(client).scrollArea().target())), "the page shows the box at once");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> screen(client).overlay()) == null, "Esc closed the list");
 		context.runOnClient(client -> screen(client).focus(null));
@@ -650,7 +650,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 			});
 			int[] window = context.computeOnClient(client -> window(entry[0], entry[1]));
 			context.getInput().setCursorPos(window[0], window[1]);
-			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTick();
 			check(context.computeOnClient(client -> screen(client).overlay()) == null, "the pick closes the list at once");
 			check(context.computeOnClient(client -> ConfigManager.general().noticePosition()) == com.k8bas.skyblockutility.ui.notice.NoticePosition.values()[3],
@@ -733,7 +733,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 			check(pixel(context, at120, corner[0], corner[1]) == cornerEnd, name + ": at 120 ms the backdrop is at its alpha");
 		}
 		for (int i = 0; i < 3 && context.computeOnClient(client -> screen(client).overlay()) != null; i++) {
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTick();
 		}
 		check(context.computeOnClient(client -> screen(client).overlay()) == null, name + ": Esc closes it");
@@ -748,7 +748,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 		clock.addAndGet(60);
 		context.waitTicks(2);
 		for (int i = 0; i < 3 && context.computeOnClient(client -> screen(client).overlay()) != null; i++) {
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTick();
 		}
 		// Changed by R47 (AC-UI-59): it fades out from where it was, and is gone 90 ms later.
@@ -868,7 +868,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 			int[] entry = {(box[0] + box[2]) / 2, box[1] + com.k8bas.skyblockutility.ui.widget.Dropdown.LIST_PADDING + 2 * com.k8bas.skyblockutility.ui.widget.Dropdown.ROW_HEIGHT + 4};
 			int[] window = context.computeOnClient(client -> window(entry[0], entry[1]));
 			context.getInput().setCursorPos(window[0], window[1]);
-			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTick();
 			check(context.computeOnClient(client -> ConfigManager.general().noticePosition()) == third,
 					"the picked entry is applied at once: " + context.computeOnClient(client -> ConfigManager.general().noticePosition()));
@@ -893,7 +893,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 			clock.addAndGet(500);
 			context.waitTick();
 			int[] listBox = context.computeOnClient(client -> screen(client).overlay().bounds());
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTick();
 			check(context.computeOnClient(client -> screen(client).closingOverlay()) != null, "Esc: the list fades out");
 			int[] under = context.computeOnClient(client -> {
@@ -919,13 +919,13 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 			click(context, controlOf(context, "interface.notice_position"));
 			clock.addAndGet(500);
 			context.waitTick();
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTick();
 			clock.addAndGet(10);
 			click(context, controlOf(context, "interface.notice_position"));
 			check(context.computeOnClient(client -> screen(client).overlay()) != null, "its field clicked 10 ms after the close opens a new list");
 			check(context.computeOnClient(client -> screen(client).closingOverlay()) == null, "which drops the closing one");
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTick();
 
 			// A GUI scale change drops a closing overlay at once.
@@ -934,7 +934,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 			click(context, controlOf(context, "interface.notice_position"));
 			clock.addAndGet(500);
 			context.waitTick();
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTick();
 			context.runOnClient(client -> client.options.guiScale().set(3));
 			context.waitTicks(2);
@@ -947,7 +947,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 			click(context, controlOf(context, "interface.accent"));
 			clock.addAndGet(500);
 			context.waitTicks(2);
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTick();
 			int wheelWhileFading = context.computeOnClient(client -> com.k8bas.skyblockutility.ui.widget.WheelTexture.cachedForTests()[0]);
 			float[] picker = closingSteps(context, clock, "colour-picker", new ArrayList<>());
@@ -1066,7 +1066,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 				return window(widget.x() + widget.width() / 3, widget.y() + widget.height() / 2);
 			});
 			context.getInput().setCursorPos(header[0], header[1]);
-			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTick();
 			int[] opening = new int[3];
 			float[] chevron = new float[3];
@@ -1133,7 +1133,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 		Path held = holdOn(context, card, "t3.46-pressed-card");
 		int pressed = pixel(context, held, card[2], card[3]);
 		int expected = Widget.pressed(Theme.CARD, 1F) & 0xFFFFFF;
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		// The release reaches the screen in the next frame; the 150 ms count from there.
 		context.waitTick();
 		clock.addAndGet(150);
@@ -1159,7 +1159,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 		// The knob sits at the off end while t is below one half: sample the on end, and the other way round.
 		int trackX = track[1] == 1 ? knob[2] + knob[4] - 3 : knob[2] + 2;
 		int trackPixel = pixel(context, switchShot, trackX, knob[3] + 1);
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		check(close(trackPixel, track[0]), "the held switch's track is its colour mixed 12 % toward black: " + Integer.toHexString(trackPixel)
 				+ ", expected " + Integer.toHexString(track[0]));
@@ -1171,7 +1171,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 		});
 		Path headerShot = holdOn(context, header, "t3.46-pressed-header");
 		int headerPixel = pixel(context, headerShot, header[2], header[3]);
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		check(close(headerPixel, expected), "the held rule header is its colour mixed 12 % toward black: " + Integer.toHexString(headerPixel));
 		boolean on = context.computeOnClient(client -> ((Toggle) option(screen(client), "mob_highlighter.enabled")).binding().get());
@@ -1216,9 +1216,9 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 			});
 			holdOn(context, card, "t3.46-held-card-before-right-click");
 			context.getInput().setCursorPos(key[0], key[1]);
-			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
 			context.waitTick();
-			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTick();
 			clock.addAndGet(150);
 			context.waitTick();
@@ -1239,7 +1239,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 	private static Path holdOn(ClientGameTestContext context, int[] at, String name) {
 		int[] window = context.computeOnClient(client -> window(at[0], at[1]));
 		context.getInput().setCursorPos(window[0], window[1]);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		return context.takeScreenshot(name);
 	}
@@ -1247,7 +1247,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 	private static void clickOn(ClientGameTestContext context, int[] at) {
 		int[] window = context.computeOnClient(client -> window(at[0], at[1]));
 		context.getInput().setCursorPos(window[0], window[1]);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 	}
 
@@ -1323,7 +1323,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 		check(!context.computeOnClient(client -> screen(client).motion().animating()), "and settled the motion");
 		check(context.computeOnClient(client -> screen(client).motion().scale()) == 1F, "unscaled");
 		context.takeScreenshot("t2.9-dropdown-settles");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> screen(client).overlay()) == null, "Esc closed the dropdown, not the screen");
 	}
@@ -1474,7 +1474,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 					+ index * com.k8bas.skyblockutility.ui.widget.Dropdown.ROW_HEIGHT + 3};
 		});
 		easesIn(context, clock, entry, Theme.CARD, "an open dropdown's entry");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		context.runOnClient(client -> screen(client).select(Category.HIGHLIGHTS));
 		clock.addAndGet(1_000);
@@ -1488,7 +1488,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 			return new int[] {list.x() + list.width() - 40, list.y() + 3};
 		});
 		easesIn(context, clock, folder, Theme.PANEL, "a database picker folder");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(context.computeOnClient(client -> screen(client).overlay()) == null, "Esc closed the picker");
 	}
@@ -1586,7 +1586,7 @@ public class ConfigMotionGameTest implements FabricClientGameTest {
 		int[] window = context.computeOnClient(client -> window(gui[0], gui[1]));
 		context.getInput().setCursorPos(window[0], window[1]);
 		context.waitTicks(2);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		// Off the panel again, so the next screenshot shows no hover.
 		context.getInput().setCursorPos(2, 2);

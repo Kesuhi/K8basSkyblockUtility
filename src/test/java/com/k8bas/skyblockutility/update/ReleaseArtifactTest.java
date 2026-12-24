@@ -50,7 +50,8 @@ class ReleaseArtifactTest {
 		}
 		String version = modJson.get("version").getAsString();
 		assertEquals(MOD_VERSION + "+" + MINECRAFT, version);
-		assertEquals("~26.2", modJson.getAsJsonObject("depends").get("minecraft").getAsString());
+		assertTrue(version.endsWith("+26.3"), "AC-P263-01: built for 26.3: " + version);
+		assertEquals("~26.3", modJson.getAsJsonObject("depends").get("minecraft").getAsString());
 		// The running version string the updater compares against.
 		assertEquals(SemVer.parse(MOD_VERSION), SemVer.parse(version));
 	}

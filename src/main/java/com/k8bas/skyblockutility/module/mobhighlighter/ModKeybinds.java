@@ -11,7 +11,7 @@ public final class ModKeybinds {
 	public static final String NAME = "key.k8bas_skyblock_utility.mob_highlighter_toggle";
 	public static final KeyMapping TOGGLE_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			NAME,
-			InputConstants.Type.KEYSYM,
+			InputConstants.Type.KEYBOARD,
 			InputConstants.UNKNOWN.getValue(),
 			K8basSkyblockUtilityClient.KEY_CATEGORY));
 

@@ -305,8 +305,8 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 	 */
 	override fun added() {
 		super.added()
-		if (InputConstants.isKeyDown(Minecraft.getInstance().window, KEY_ESCAPE)) {
-			keysTaken.add(KEY_ESCAPE)
+		if (InputConstants.isKeyDown(InputConstants.KEY_ESCAPE)) {
+			keysTaken.add(InputConstants.KEY_ESCAPE)
 		}
 	}
 
@@ -744,7 +744,7 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 		}
 		// A left click that nothing takes (empty space, a card's text, a scroll area) leaves the field;
 		// other buttons keep it.
-		if (event.button() == 0) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			focus(null)
 			nav.pointer(null, false)
 		}
@@ -846,13 +846,13 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 			return true
 		}
 		// A held Esc that left a field or closed something must not go on to close what lies behind.
-		if (event.key() == KEY_ESCAPE && keysTaken.contains(keyId(event))) {
+		if (event.key() == InputConstants.KEY_ESCAPE && keysTaken.contains(keyId(event))) {
 			return true
 		}
 		val focused = keyboardFocus
 		if (focused != null && focused.capturesKeys()) {
 			keysTaken.add(keyId(event))
-			focused.captureKey(InputConstants.getKey(event).name, event.key() == KEY_ESCAPE)
+			focused.captureKey(InputConstants.getKey(event).name, event.key() == InputConstants.KEY_ESCAPE)
 			focus(null)
 			return true
 		}
@@ -863,10 +863,11 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 				navigate(navKey == NavKey.NEXT)
 				return true
 			}
-			if (event.key() == KEY_ESCAPE) {
+			if (event.key() == InputConstants.KEY_ESCAPE) {
 				focus(null)
 			} else {
-				focused.key(event.key(), shortcutCtrl(event), shift(event))
+				// The shortcut letters by the layout, as in 26.3's own fields (R63).
+				focused.key(ShortcutKeys.of(event), shortcutCtrl(event), shift(event))
 			}
 			// Taken, so the game does not run the key's mapping or debug keys.
 			return true
@@ -886,10 +887,10 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 			if (navKey != NavKey.NONE && open.modal() && inside != null && open.widgets().contains(inside) && navigateKey(inside, navKey, event)) {
 				return true
 			}
-			if (event.key() == KEY_ESCAPE) {
+			if (event.key() == InputConstants.KEY_ESCAPE) {
 				closeOverlay(true)
 			} else {
-				open.key(event.key(), shortcutCtrl(event), shift(event))
+				open.key(ShortcutKeys.of(event), shortcutCtrl(event), shift(event))
 			}
 			// The screen never closes behind an overlay.
 			return true
@@ -960,10 +961,10 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 			nav.ringVisible = true
 			revealPending = widget
 			// Recorded first: an activation that leaves the screen (the HUD editor) has this cleared with the screen.
-			nav.activated(keyId(event), event.key() == KEY_SPACE)
+			nav.activated(keyId(event), event.key() == InputConstants.KEY_SPACE)
 			keysTaken.add(keyId(event))
 			var done = widget.activate()
-			if (!done && widget.wantsKeyboard() && event.key() != KEY_SPACE) {
+			if (!done && widget.wantsKeyboard() && event.key() != InputConstants.KEY_SPACE) {
 				focus(widget)
 				done = true
 			}
@@ -1013,7 +1014,6 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 	}
 
 	companion object {
-		private const val KEY_ESCAPE = 256
 
 		/** A point away from every widget, for a release that must not act as a click ([dropPress]). */
 		private const val NOWHERE = -1.0e9
@@ -1034,17 +1034,15 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 			PointerShape.MOVE -> CursorTypes.RESIZE_ALL
 			PointerShape.CROSSHAIR -> CursorTypes.CROSSHAIR
 		}
-		private const val KEY_SPACE = 32
 
 		/** What a key means for navigation; Ctrl and Alt read from the keyboard too, as gametest input carries no modifiers. */
 		private fun navKeyOf(event: KeyEvent): NavKey {
 			val client = Minecraft.getInstance()
 			return NavKey.of(event.key(), shift(event), event.hasControlDownWithQuirk() || client.hasControlDown(), event.hasAltDown() || client.hasAltDown())
 		}
-		private const val MOD_SHIFT = 1
 
-		/** A key's identity for press/release pairing; keys without a key code are told apart by scancode. */
-		private fun keyId(event: KeyEvent): Int = if (event.key() != -1) event.key() else -1000 - event.scancode()
+		/** A key's identity for press/release pairing; keys without a scancode are told apart by key code. */
+		private fun keyId(event: KeyEvent): Int = if (event.key() != InputConstants.UNKNOWN.value) event.key() else -1000 - event.keycode()
 
 		/**
 		 * Ctrl (Cmd on macOS) for shortcuts and word moves, but not with Alt: Windows reports AltGr, which
@@ -1060,6 +1058,6 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 		}
 
 		@JvmStatic
-		protected fun shift(event: KeyEvent): Boolean = (event.modifiers() and MOD_SHIFT) != 0 || Minecraft.getInstance().hasShiftDown()
+		protected fun shift(event: KeyEvent): Boolean = event.hasShiftDown() || Minecraft.getInstance().hasShiftDown()
 	}
 }

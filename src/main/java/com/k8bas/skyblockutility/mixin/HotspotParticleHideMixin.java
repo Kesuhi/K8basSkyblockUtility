@@ -14,11 +14,13 @@ import org.spongepowered.asm.mixin.injection.At;
  * the particles it adds to the level are not made when they belong to a tracked hotspot's ring. The packet is handled
  * and read by the observer (ParticleObserverMixin) as always and is never cancelled or changed; only what this client
  * draws differs. Hook {@code hotspot.hide}; when it is skipped, the option shows as unavailable and the particles draw.
+ * On 26.3 the handler adds each particle through its private {@code tryAddParticle}, which all three of its spawn paths
+ * call, so the hook wraps the call there.
  */
 @Pseudo
 @Mixin(targets = "net.minecraft.client.multiplayer.ClientPacketListener")
 public abstract class HotspotParticleHideMixin {
-	@WrapOperation(method = "handleParticleEvent(Lnet/minecraft/network/protocol/game/ClientboundLevelParticlesPacket;)V", at = @At(value = "INVOKE",
+	@WrapOperation(method = "tryAddParticle(Lnet/minecraft/network/protocol/game/ClientboundLevelParticlesPacket;DDDDDD)Z", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDDDD)V"))
 	private void k8bas$hideRingParticle(ClientLevel level, ParticleOptions options, boolean overrideLimiter, boolean alwaysShow, double x, double y,
 			double z, double xd, double yd, double zd, Operation<Void> original) {

@@ -20,6 +20,6 @@ public abstract class ParticleObserverMixin {
 			target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;"
 					+ "Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V", shift = At.Shift.AFTER))
 	private void k8bas$observeParticles(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
-		HotspotModule.onParticles(packet.getParticle(), packet.getX(), packet.getY(), packet.getZ());
+		HotspotModule.onParticles(packet.particle(), packet.x(), packet.y(), packet.z());
 	}
 }

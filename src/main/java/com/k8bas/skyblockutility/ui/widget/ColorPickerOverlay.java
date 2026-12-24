@@ -7,6 +7,7 @@ import com.k8bas.skyblockutility.ui.option.Binding;
 import com.k8bas.skyblockutility.ui.render.Shapes;
 import com.k8bas.skyblockutility.ui.render.Theme;
 import com.k8bas.skyblockutility.ui.render.UiText;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -220,7 +221,7 @@ public final class ColorPickerOverlay extends Overlay {
 
 		@Override
 		public boolean press(double mouseX, double mouseY, int button) {
-			if (button != 0 || !contains(mouseX, mouseY)) {
+			if (button != InputConstants.MOUSE_BUTTON_LEFT || !contains(mouseX, mouseY)) {
 				return false;
 			}
 			state.pickPreset(rgb);

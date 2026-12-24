@@ -6,13 +6,13 @@ import com.k8bas.skyblockutility.ui.render.Shapes;
 import com.k8bas.skyblockutility.ui.render.Theme;
 import com.k8bas.skyblockutility.ui.render.UiTime;
 import com.k8bas.skyblockutility.ui.widget.ListTooltipTestScreen;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -90,7 +90,7 @@ public class NoticeGameTest implements FabricClientGameTest {
 		check(row[1] < window(context, 0, first.y() + first.height())[1], "the click point is under the notice");
 		context.getInput().setCursorPos(row[0], row[1]);
 		context.waitTicks(2);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		int clicked = context.computeOnClient(client -> ((ListTooltipTestScreen) client.gui.screen()).clicked());
 		check(clicked == 0, "a click under a notice reaches the screen: row " + clicked);
@@ -186,15 +186,15 @@ public class NoticeGameTest implements FabricClientGameTest {
 			context.getInput().pressKey(options -> options.keyInventory);
 			context.waitTicks(3);
 			check(context.computeOnClient(client -> client.gui.screen()) instanceof InventoryScreen, "the inventory key still opens the inventory");
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitFor(client -> client.gui.screen() == null, 40);
 
-			context.getInput().pressKey(GLFW.GLFW_KEY_F1);
+			context.getInput().pressKey(InputConstants.KEY_F1);
 			context.waitTicks(2);
 			Path hidden = context.takeScreenshot("t2.3d-notice-f1");
 			int underF1 = pixel(hidden, window(context, box.x() + box.width() - 4, box.y() + 2));
 			check(underF1 != (Theme.HEADER & 0xFFFFFF), "F1 hides it: " + Integer.toHexString(underF1));
-			context.getInput().pressKey(GLFW.GLFW_KEY_F1);
+			context.getInput().pressKey(InputConstants.KEY_F1);
 			context.waitTicks(2);
 			LOGGER.info("notice in a world: drawn over the HUD, the inventory key opened the inventory, F1 hid it");
 		}

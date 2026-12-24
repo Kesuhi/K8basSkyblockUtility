@@ -2,6 +2,7 @@ package com.k8bas.skyblockutility.ui.screen;
 
 import com.k8bas.skyblockutility.ui.widget.Slider;
 import com.k8bas.skyblockutility.ui.widget.SliderModel;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,7 +24,7 @@ class SaveSessionTest {
 			seen.add(v);
 		}, session::commit, Long::toString, () -> { });
 		slider.setBounds(0, 0, 200, 10);
-		slider.press(0, 5, 0);
+		slider.press(0, 5, InputConstants.MOUSE_BUTTON_LEFT);
 		for (int x = 1; x < 200; x++) {
 			slider.drag(x, 5);
 		}

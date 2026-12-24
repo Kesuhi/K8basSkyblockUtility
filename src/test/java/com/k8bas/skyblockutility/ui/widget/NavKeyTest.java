@@ -1,5 +1,6 @@
 package com.k8bas.skyblockutility.ui.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -8,42 +9,42 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class NavKeyTest {
 	@Test
 	void tabIsNextAndShiftTabIsPrevious() {
-		assertEquals(NavKey.NEXT, NavKey.of(258, false, false, false));
-		assertEquals(NavKey.PREVIOUS, NavKey.of(258, true, false, false));
+		assertEquals(NavKey.NEXT, NavKey.of(InputConstants.KEY_TAB, false, false, false));
+		assertEquals(NavKey.PREVIOUS, NavKey.of(InputConstants.KEY_TAB, true, false, false));
 	}
 
 	@Test
 	void ctrlOrAltTabIsNotNavigation() {
-		assertEquals(NavKey.NONE, NavKey.of(258, false, true, false));
-		assertEquals(NavKey.NONE, NavKey.of(258, false, false, true));
+		assertEquals(NavKey.NONE, NavKey.of(InputConstants.KEY_TAB, false, true, false));
+		assertEquals(NavKey.NONE, NavKey.of(InputConstants.KEY_TAB, false, false, true));
 	}
 
 	@Test
 	void spaceEnterAndKeypadEnterActivate() {
-		assertEquals(NavKey.ACTIVATE, NavKey.of(32, false, false, false));
-		assertEquals(NavKey.ACTIVATE, NavKey.of(257, false, false, false));
-		assertEquals(NavKey.ACTIVATE, NavKey.of(335, false, false, false));
-		assertEquals(NavKey.NONE, NavKey.of(257, false, true, false), "Ctrl+Enter");
+		assertEquals(NavKey.ACTIVATE, NavKey.of(InputConstants.KEY_SPACE, false, false, false));
+		assertEquals(NavKey.ACTIVATE, NavKey.of(InputConstants.KEY_RETURN, false, false, false));
+		assertEquals(NavKey.ACTIVATE, NavKey.of(InputConstants.KEY_NUMPADENTER, false, false, false));
+		assertEquals(NavKey.NONE, NavKey.of(InputConstants.KEY_RETURN, false, true, false), "Ctrl+Enter");
 	}
 
 	@Test
 	void arrowsHomeEndPagesDelete() {
-		assertEquals(NavKey.RIGHT, NavKey.of(262, false, false, false));
-		assertEquals(NavKey.LEFT, NavKey.of(263, false, false, false));
-		assertEquals(NavKey.DOWN, NavKey.of(264, false, false, false));
-		assertEquals(NavKey.UP, NavKey.of(265, false, false, false));
-		assertEquals(NavKey.HOME, NavKey.of(268, false, false, false));
-		assertEquals(NavKey.END, NavKey.of(269, false, false, false));
-		assertEquals(NavKey.PAGE_UP, NavKey.of(266, false, false, false));
-		assertEquals(NavKey.PAGE_DOWN, NavKey.of(267, false, false, false));
-		assertEquals(NavKey.DELETE, NavKey.of(261, false, false, false));
+		assertEquals(NavKey.RIGHT, NavKey.of(InputConstants.KEY_RIGHT, false, false, false));
+		assertEquals(NavKey.LEFT, NavKey.of(InputConstants.KEY_LEFT, false, false, false));
+		assertEquals(NavKey.DOWN, NavKey.of(InputConstants.KEY_DOWN, false, false, false));
+		assertEquals(NavKey.UP, NavKey.of(InputConstants.KEY_UP, false, false, false));
+		assertEquals(NavKey.HOME, NavKey.of(InputConstants.KEY_HOME, false, false, false));
+		assertEquals(NavKey.END, NavKey.of(InputConstants.KEY_END, false, false, false));
+		assertEquals(NavKey.PAGE_UP, NavKey.of(InputConstants.KEY_PAGEUP, false, false, false));
+		assertEquals(NavKey.PAGE_DOWN, NavKey.of(InputConstants.KEY_PAGEDOWN, false, false, false));
+		assertEquals(NavKey.DELETE, NavKey.of(InputConstants.KEY_DELETE, false, false, false));
 	}
 
 	/** Esc, E and F3 are never navigation, so the Esc order and AC-UI-05 stay as they are. */
 	@Test
 	void lettersEscapeAndFunctionKeysAreNone() {
-		assertEquals(NavKey.NONE, NavKey.of(69, false, false, false));
-		assertEquals(NavKey.NONE, NavKey.of(256, false, false, false));
-		assertEquals(NavKey.NONE, NavKey.of(292, false, false, false));
+		assertEquals(NavKey.NONE, NavKey.of(InputConstants.KEY_E, false, false, false));
+		assertEquals(NavKey.NONE, NavKey.of(InputConstants.KEY_ESCAPE, false, false, false));
+		assertEquals(NavKey.NONE, NavKey.of(InputConstants.KEY_F3, false, false, false));
 	}
 }

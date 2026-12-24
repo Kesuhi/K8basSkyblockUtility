@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The review items AC-MSA-08, AC-NPCWP-12, AC-BOB-06 and AC-HOT-07 [R] (AC-DRILL-02 went with the drill fix, R37, and
  * AC-ODDS-02 with Rare Drop Odds, R42), as one scan (G3): no feature module and no mixin clicks, closes or opens a
- * menu, or sends a command, chat or packet, in the 26.2 names. The source-scan half of AC-XC-13 (R43): the one chat
+ * menu, or sends a command, chat or packet, in the 26.2 names (unchanged on 26.3). The source-scan half of AC-XC-13 (R43): the one chat
  * button that runs a command on the player's click is the sack take-out button.
  * Each module's own test checks what is particular to it (its hooks, its packet reads).
  */

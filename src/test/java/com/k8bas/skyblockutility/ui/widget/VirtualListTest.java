@@ -2,6 +2,7 @@ package com.k8bas.skyblockutility.ui.widget;
 
 import com.k8bas.skyblockutility.ui.render.UiClock;
 import com.k8bas.skyblockutility.ui.render.UiTime;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -140,27 +141,27 @@ class VirtualListTest {
 		List<Integer> clicked = new ArrayList<>();
 		VirtualList list = new VirtualList(18, () -> 5000, (graphics, font, index, x, y, w, h, hovered) -> { }, clicked::add);
 		list.setBounds(10, 20, 160, 200);
-		assertTrue(list.press(50, 20 + 2 * 18 + 5, 0));
+		assertTrue(list.press(50, 20 + 2 * 18 + 5, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(List.of(2), clicked);
 		assertTrue(list.scroll(50, 100, -1, false), "the wheel scrolls it");
 		assertEquals(3 * 18, list.rows().scroll(), "three rows a notch");
 		assertTrue(list.scroll(50, 100, -1, true));
 		assertEquals(4 * 18, list.rows().scroll(), "one with Shift");
 		assertFalse(list.scroll(500, 100, -1, false), "not when the mouse is elsewhere");
-		list.press(50, 20 + 5, 0);
+		list.press(50, 20 + 5, InputConstants.MOUSE_BUTTON_LEFT);
 		assertEquals(4, clicked.get(1), "the click's row after scrolling");
-		assertFalse(list.press(50, 20 + 5, 1), "only the left button picks");
+		assertFalse(list.press(50, 20 + 5, InputConstants.MOUSE_BUTTON_RIGHT), "only the left button picks");
 
 		// The thumb on the right edge: grabbed and dragged to the bottom.
 		int thumbX = 10 + 160 - 2;
 		int thumbTop = 20 + list.rows().thumb(200).offset();
-		assertTrue(list.press(thumbX, thumbTop + 2, 0));
+		assertTrue(list.press(thumbX, thumbTop + 2, InputConstants.MOUSE_BUTTON_LEFT));
 		assertEquals(2, clicked.size(), "grabbing the thumb picks no row");
 		list.drag(thumbX, 20 + 400);
 		list.release(thumbX, 20 + 400);
 		assertEquals(list.rows().maxScroll(), list.rows().scroll());
 		// A press on the track below the thumb jumps there.
-		list.press(thumbX, 20 + 10, 0);
+		list.press(thumbX, 20 + 10, InputConstants.MOUSE_BUTTON_LEFT);
 		list.release(thumbX, 20 + 10);
 		assertTrue(list.rows().scroll() < list.rows().maxScroll() / 10, "a press on the track moves the thumb there: " + list.rows().scroll());
 	}
@@ -185,8 +186,8 @@ class VirtualListTest {
 		List<Integer> clicked = new ArrayList<>();
 		VirtualList list = new VirtualList(18, () -> 5000, (graphics, font, index, x, y, w, h, hovered) -> { }, clicked::add);
 		list.setBounds(0, 0, 160, 200);
-		list.press(158, 2, 0);
-		list.press(50, 5, 0);
+		list.press(158, 2, InputConstants.MOUSE_BUTTON_LEFT);
+		list.press(50, 5, InputConstants.MOUSE_BUTTON_LEFT);
 		list.drag(50, 190);
 		assertEquals(0, list.rows().scroll(), "a drag from a row does not scroll");
 		assertEquals(List.of(0), clicked);
@@ -200,7 +201,7 @@ class VirtualListTest {
 		list.onRowClick((index, x, y, width, height) -> clicks.add(index + " at " + x + "," + y + " of " + width + "x" + height));
 		list.setBounds(10, 20, 160, 200);
 		list.rows().setScroll(9);
-		list.press(15, 20 + 18 + 4, 0);
+		list.press(15, 20 + 18 + 4, InputConstants.MOUSE_BUTTON_LEFT);
 		// The row is the list less the scrollbar's hit area, which takes in its widened thumb (T3.27: 160 - 7).
 		assertEquals(List.of("1 at 5.0,13.0 of 153x18"), clicks, "the second row on screen (scrolled half a row), without the scroll bar's width");
 	}
@@ -211,9 +212,9 @@ class VirtualListTest {
 		VirtualList list = new VirtualList(18, () -> 4, (graphics, font, index, x, y, w, h, hovered) -> { }, clicked::add);
 		list.setBounds(0, 0, 100, 200);
 		assertFalse(list.scroll(50, 50, -1, false), "nothing to scroll");
-		list.press(98, 5, 0);
+		list.press(98, 5, InputConstants.MOUSE_BUTTON_LEFT);
 		assertEquals(List.of(0), clicked, "the right edge is part of the row when there is no thumb");
-		assertTrue(list.press(50, 150, 0), "a click below the rows is taken");
+		assertTrue(list.press(50, 150, InputConstants.MOUSE_BUTTON_LEFT), "a click below the rows is taken");
 		assertEquals(1, clicked.size(), "but picks nothing");
 	}
 }

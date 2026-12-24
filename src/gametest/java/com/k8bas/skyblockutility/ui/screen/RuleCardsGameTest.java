@@ -22,11 +22,11 @@ import com.k8bas.skyblockutility.ui.widget.Button;
 import com.k8bas.skyblockutility.ui.widget.ColorPickerOverlay;
 import com.k8bas.skyblockutility.ui.widget.TextField;
 import com.k8bas.skyblockutility.ui.widget.Widget;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -256,7 +256,7 @@ public class RuleCardsGameTest implements FabricClientGameTest {
 		context.waitTicks(2);
 		int badgeAfter = context.computeOnClient(client -> screen(client).view().badge(Category.HIGHLIGHTS));
 		check(badgeAfter == badgeBefore - 1, "the badge counts one rule less: " + badgeBefore + " -> " + badgeAfter);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		context.runOnClient(client -> ConfigManager.flush());
 		String file = configFile(context).replaceAll("\\s", "");
@@ -510,10 +510,10 @@ public class RuleCardsGameTest implements FabricClientGameTest {
 
 	private static void replaceQuery(ClientGameTestContext context, String query) {
 		context.getInput().holdControl();
-		context.getInput().pressKey(GLFW.GLFW_KEY_A);
+		context.getInput().pressKey(InputConstants.KEY_A);
 		context.getInput().releaseControl();
 		if (query.isEmpty()) {
-			context.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE);
+			context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
 		} else {
 			context.getInput().typeChars(query);
 		}
@@ -600,11 +600,11 @@ public class RuleCardsGameTest implements FabricClientGameTest {
 		check(context.computeOnClient(client -> screen(client).keyboardFocus() == screen(client).page().control(option(screen(client), id))),
 				"the click focused " + id);
 		context.getInput().holdControl();
-		context.getInput().pressKey(GLFW.GLFW_KEY_A);
+		context.getInput().pressKey(InputConstants.KEY_A);
 		context.getInput().releaseControl();
 		context.getInput().typeChars(text);
 		context.waitTicks(2);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTick();
 	}
 
@@ -633,7 +633,7 @@ public class RuleCardsGameTest implements FabricClientGameTest {
 		int[] window = context.computeOnClient(client -> window(gui[0], gui[1]));
 		context.getInput().setCursorPos(window[0], window[1]);
 		context.waitTicks(2);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 	}
 

@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * to disk. A reader only reads what the server already shows.
  */
 class ReaderArchitectureTest {
-	/** The shared send scan (the 26.2 names, SendScan), plus cancelling anything and writing to disk. */
+	/** The shared send scan (the 26.2 names, unchanged on 26.3, SendScan), plus cancelling anything and writing to disk. */
 	private static final Map<String, Pattern> FORBIDDEN = new java.util.LinkedHashMap<>(SendScan.SENDS);
 
 	static {
@@ -101,7 +101,7 @@ class ReaderArchitectureTest {
 
 	@Test
 	void theScanCatchesEachKindOfViolation() {
-		// One real 26.2 call per pattern, so a pattern that names no existing API fails here.
+		// One real 26.2 and 26.3 call per pattern, so a pattern that names no existing API fails here.
 		Map<String, List<String>> samples = Map.of(
 				"slot click", List.of("client.gameMode?.handleInventoryMouseClick(menu.containerId, 0, 0, input, player)",
 						"gameMode.handleInventoryButtonClick(menu.containerId, 1);", "ServerboundContainerClickPacket(id)"),

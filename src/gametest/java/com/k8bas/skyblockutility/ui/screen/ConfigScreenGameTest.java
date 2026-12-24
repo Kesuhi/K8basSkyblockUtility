@@ -34,7 +34,8 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.input.KeyEvent;
+import org.lwjgl.sdl.SDLKeycode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -90,7 +91,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 			clicks(context);
 			wheel(context);
 			focusAndTooltip(context);
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(2);
 			Screen after = context.computeOnClient(client -> client.gui.screen());
 			check(after instanceof TitleScreen && after == TOOLTIP_PARENT.get(), "Esc goes back to the screen it came from, a title screen: " + after);
@@ -381,7 +382,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 		context.waitTick();
 		String typed = context.computeOnClient(client -> screen(client).search().model().text());
 		check("ab".equals(typed), "typing still reaches it: " + typed);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTick();
 		context.runOnClient(client -> screen(client).search().model().setText(""));
 
@@ -516,8 +517,27 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 			ConfigLayout.Rect box = screen(client).frame().search();
 			return new int[] {box.right() - ClearButton.SIZE / 2 - 2, box.y() + box.h() / 2};
 		});
+		// AC-P263-11 [C] (REQ-P263-10, R63): Ctrl+F follows the keyboard layout. Dvorak puts "f" on the physical Y key and "u" on
+		// the physical F key; the machine's layout is fixed, so the screen gets the key events SDL would send there.
+		context.runOnClient(client -> {
+			KeyEvent physicalF = new KeyEvent(InputConstants.KEY_F, SDLKeycode.SDLK_U, InputConstants.MOD_CONTROL);
+			screen(client).keyPressed(physicalF);
+			screen(client).keyReleased(physicalF);
+		});
+		context.waitTick();
+		check(context.computeOnClient(client -> screen(client).keyboardFocus() == null), "Ctrl on the physical F key, \"u\" on Dvorak, leaves the search box alone");
+		context.runOnClient(client -> {
+			KeyEvent physicalY = new KeyEvent(InputConstants.KEY_Y, SDLKeycode.SDLK_F, InputConstants.MOD_CONTROL);
+			screen(client).keyPressed(physicalY);
+			screen(client).keyReleased(physicalY);
+		});
+		context.waitTick();
+		check(context.computeOnClient(client -> screen(client).keyboardFocus() == screen(client).search()), "Ctrl on the physical Y key, \"f\" on Dvorak, focuses the search box");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTick();
+		check(context.computeOnClient(client -> screen(client).keyboardFocus() == null), "Esc leaves the box again");
 		context.getInput().holdControl();
-		context.getInput().pressKey(GLFW.GLFW_KEY_F);
+		context.getInput().pressKey(InputConstants.KEY_F);
 		context.getInput().releaseControl();
 		context.waitTick();
 		check(context.computeOnClient(client -> screen(client).keyboardFocus() == screen(client).search()), "Ctrl+F focuses the search box");
@@ -566,16 +586,16 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 				+ (glass[1] + ConfigScreen.NO_HIT_ICON) + ", line " + lineY + ", button " + clearBox[1]);
 		check(clearBox[2] > 0 && clearBox[3] > 0, "a Clear search button under the line: " + java.util.Arrays.toString(clearBox));
 		// Tab reaches it after the search box.
-		context.getInput().pressKey(GLFW.GLFW_KEY_TAB);
+		context.getInput().pressKey(InputConstants.KEY_TAB);
 		context.waitTick();
 		check(context.computeOnClient(client -> screen(client).navFocus() == screen(client).clearSearchButton()),
 				"Tab from the box reaches the Clear search button");
 		context.getInput().holdShift();
-		context.getInput().pressKey(GLFW.GLFW_KEY_TAB);
+		context.getInput().pressKey(InputConstants.KEY_TAB);
 		context.getInput().releaseShift();
 		context.waitTick();
 
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTick();
 		check(context.computeOnClient(client -> screen(client).keyboardFocus() == null), "Esc leaves the box");
 		check(context.computeOnClient(client -> client.gui.screen()) instanceof ConfigScreen, "and keeps the screen open");
@@ -628,7 +648,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			singleplayer.getConnection().waitForChunksRender();
 			context.runOnClient(client -> {
-				SettingsKeybind.OPEN_SETTINGS_KEY.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_KP_7));
+				SettingsKeybind.OPEN_SETTINGS_KEY.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_NUMPAD7));
 				KeyMapping.resetMapping();
 			});
 			try {
@@ -642,13 +662,13 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 				});
 				// The control: with nothing focused, F3 on this screen toggles the debug overlay.
 				boolean overlayBefore = context.computeOnClient(client -> client.debugEntries.isOverlayVisible());
-				context.getInput().pressKey(GLFW.GLFW_KEY_F3);
+				context.getInput().pressKey(InputConstants.KEY_F3);
 				context.waitTicks(2);
 				check(context.computeOnClient(client -> client.debugEntries.isOverlayVisible()) != overlayBefore, "control: F3 toggles the overlay");
-				context.getInput().pressKey(GLFW.GLFW_KEY_F3);
+				context.getInput().pressKey(InputConstants.KEY_F3);
 				context.waitTicks(2);
 				click(context, box);
-				context.getInput().pressKey(GLFW.GLFW_KEY_F3);
+				context.getInput().pressKey(InputConstants.KEY_F3);
 				context.waitTicks(2);
 				check(context.computeOnClient(client -> client.debugEntries.isOverlayVisible()) == overlayBefore, "the focused box takes F3");
 				context.getInput().pressKey(options -> options.keyInventory);
@@ -659,9 +679,9 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 				check(after == opened, "E and the settings key open nothing while the box is focused: " + after);
 				String typed = context.computeOnClient(client -> screen(client).search().model().text());
 				check(typed.startsWith("e"), "E went into the box: " + typed);
-				context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+				context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 				context.waitTick();
-				context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+				context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 				context.waitFor(client -> client.gui.screen() == null, 40);
 				LOGGER.info("config screen in a world: E and the settings key went to the search box ({}), Esc left it, Esc closed", typed);
 			} finally {
@@ -699,7 +719,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 		});
 		move(context, track[0]);
 		int beforeDrag = context.computeOnClient(client -> ConfigManager.saveRequests());
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		java.util.Set<Integer> seen = new java.util.HashSet<>();
 		for (int step = 1; step <= 60; step++) {
@@ -708,7 +728,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 			seen.add(context.computeOnClient(client -> ConfigManager.general().mobScanRangeBlocks));
 		}
 		int duringDrag = context.computeOnClient(client -> ConfigManager.saveRequests()) - beforeDrag;
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		int afterRelease = context.computeOnClient(client -> ConfigManager.saveRequests()) - beforeDrag;
 		check(seen.size() >= 50, "the drag crossed " + seen.size() + " values");
@@ -716,7 +736,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 
 		// Esc: exactly one write.
 		int beforeClose = context.computeOnClient(client -> ConfigManager.saveRequests());
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		int onEsc = context.computeOnClient(client -> ConfigManager.saveRequests()) - beforeClose;
 		check(onEsc == 1, "Esc writes once: " + onEsc);
@@ -760,7 +780,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 		context.setScreen(() -> opened);
 		context.waitForScreen(ConfigScreen.class);
 		int beforeEsc = context.computeOnClient(client -> ConfigManager.saveRequests());
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		int onEsc = context.computeOnClient(client -> ConfigManager.saveRequests()) - beforeEsc;
 		check(onEsc == 1, "shown again, its Esc still writes once: " + onEsc);
@@ -773,7 +793,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 		context.runOnClient(client -> screen(client).select(Category.WAYPOINTS));
 		context.waitTicks(2);
 		click(context, beams);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		context.runOnClient(client -> ConfigManager.flush());
 		check(configFile(context).replaceAll("\\s", "").contains("\"showBeams\":true"), "and back on");
@@ -854,25 +874,25 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 
 		// AC-UI-13: the "Open settings" capture: F7 binds and is in options.txt; Esc unbinds; a right click resets.
 		click(context, controlCentre(context, "keybinds.open_settings"));
-		context.getInput().pressKey(GLFW.GLFW_KEY_F7);
+		context.getInput().pressKey(InputConstants.KEY_F7);
 		context.waitTicks(2);
 		check("key.keyboard.f7".equals(context.computeOnClient(client -> SettingsKeybind.OPEN_SETTINGS_KEY.saveString())), "F7 binds");
 		check(optionsTxt(context).contains("key_" + SettingsKeybind.NAME + ":key.keyboard.f7"), "and is in options.txt");
 		click(context, controlCentre(context, "keybinds.open_settings"));
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check("key.keyboard.unknown".equals(context.computeOnClient(client -> SettingsKeybind.OPEN_SETTINGS_KEY.saveString())), "Esc unbinds");
 		check(context.computeOnClient(client -> client.gui.screen()) instanceof ConfigScreen, "and keeps the screen");
 		click(context, controlCentre(context, "keybinds.open_settings"));
-		context.getInput().pressKey(GLFW.GLFW_KEY_F7);
+		context.getInput().pressKey(InputConstants.KEY_F7);
 		context.waitTicks(2);
 		int[] key = controlCentre(context, "keybinds.open_settings");
 		move(context, key);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
 		context.waitTicks(2);
 		check("key.keyboard.unknown".equals(context.computeOnClient(client -> SettingsKeybind.OPEN_SETTINGS_KEY.saveString())),
 				"a right click resets to the default (unbound)");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		context.runOnClient(client -> {
 			ConfigManager.general().accentColor = null;
@@ -928,7 +948,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 				if (state.equals("Tab-focused")) {
 					boolean reached = false;
 					for (int i = 0; i < 60 && !reached; i++) {
-						context.getInput().pressKey(GLFW.GLFW_KEY_TAB);
+						context.getInput().pressKey(InputConstants.KEY_TAB);
 						context.waitTicks(2);
 						reached = context.computeOnClient(client -> screen(client).navFocus() == screen(client).page()
 								.control(optionRow(screen(client), option -> option.id().equals(id)).option()));
@@ -954,12 +974,12 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 				if (state.equals("Tab-focused")) {
 					// The arrow keys still step the focused slider: 3 steps right, then Shift for the fine step.
 					for (int i = 0; i < 3; i++) {
-						context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT);
+						context.getInput().pressKey(InputConstants.KEY_RIGHT);
 						context.waitTick();
 					}
 					int stepped = context.computeOnClient(client -> ConfigManager.general().noticeSeconds());
 					context.getInput().holdShift();
-					context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT);
+					context.getInput().pressKey(InputConstants.KEY_RIGHT);
 					context.getInput().releaseShift();
 					context.waitTick();
 					int fineStepped = context.computeOnClient(client -> ConfigManager.general().noticeSeconds());
@@ -978,7 +998,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 			move(context, context.computeOnClient(client -> centreOf(screen(client).overlay().widgets().get(0))));
 			int overList = notches(context, -3);
 			check(overList == listed, "the wheel over the open list leaves the page: " + listed + " -> " + overList);
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(2);
 			// At the page's top and bottom the wheel over a slider changes nothing: the Highlights page's mob scan range, which
 			// shows at both (the notice duration slider shows at neither).
@@ -1011,7 +1031,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 			setScroll(context, start);
 			move(context, sliderPoint(context, id, -1));
 			int requests = context.computeOnClient(client -> ConfigManager.saveRequests());
-			context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTick();
 			move(context, sliderPoint(context, id, 0.9));
 			int held = context.computeOnClient(client -> ConfigManager.general().noticeSeconds());
@@ -1024,7 +1044,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 			scroll = notches(context, 3);
 			check(scroll == start && context.computeOnClient(client -> ConfigManager.general().noticeSeconds()) == off, "and off it: " + scroll);
 			check(context.computeOnClient(client -> ConfigManager.saveRequests()) == requests, "nothing written during the drag");
-			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTick();
 			check(context.computeOnClient(client -> ConfigManager.saveRequests()) - requests == 1, "and once on release");
 			LOGGER.info("config screen wheel over a slider: {} GUI px per 3 notches over it as over the padding, in 4 states; edges: {}", down, edges);
@@ -1160,7 +1180,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 								.append(pass).append("): ").append(Integer.toHexString(inCorner)).append("; ");
 					}
 				}
-				context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+				context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 				context.waitTicks(2);
 			}
 			check(problems.isEmpty(), problems.toString());
@@ -1305,7 +1325,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 			problems.append(name).append(" at scale ").append(s).append(": its shadow shows over it: ").append(Integer.toHexString(ownFill)).append("; ");
 		}
 		for (int i = 0; i < 3 && context.computeOnClient(client -> screen(client).overlay()) != null; i++) {
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTick();
 		}
 	}
@@ -1476,7 +1496,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 
 	private static void replaceQuery(ClientGameTestContext context, String query) {
 		context.getInput().holdControl();
-		context.getInput().pressKey(GLFW.GLFW_KEY_A);
+		context.getInput().pressKey(InputConstants.KEY_A);
 		context.getInput().releaseControl();
 		context.getInput().typeChars(query);
 		context.waitTicks(2);
@@ -1513,7 +1533,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 
 	private static void click(ClientGameTestContext context, int[] gui) {
 		move(context, gui);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 	}
 
@@ -1604,7 +1624,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 				return new double[] {dropdown.x() + dropdown.width() / 2.0, dropdown.y() + dropdown.height() / 2.0};
 			});
 			PointerProbe.expect(context, box[0], box[1], PointerShape.HAND, "a dropdown");
-			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTicks(2);
 			double[] entry = context.computeOnClient(client -> {
 				Overlay list = screen(client).overlay();
@@ -1616,13 +1636,13 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 			});
 			PointerProbe.expect(context, entry[0], entry[1], PointerShape.HAND, "an entry of the open list");
 			PointerProbe.expect(context, tab[0], tab[1], PointerShape.DEFAULT, "a sidebar tab under the open list");
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(2);
 			check(context.computeOnClient(client -> screen(client).overlay()) == null, "Esc closes the list");
 			colourPickerPointers(context);
 			// The search box's clear button, once there is text to clear.
 			PointerProbe.move(context, search[0], search[1]);
-			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTicks(2);
 			context.getInput().typeChars("zz");
 			context.waitTicks(2);
@@ -1631,7 +1651,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 				return new double[] {button.x() + button.width() / 2.0, button.y() + button.height() / 2.0};
 			});
 			PointerProbe.expect(context, clear[0], clear[1], PointerShape.HAND, "the search box's clear button");
-			context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTicks(2);
 			check(context.computeOnClient(client -> screen(client).query()).isEmpty(), "the clear button emptied the search");
 			PointerProbe.check(context, PointerShape.TEXT, "the search box, where its clear button was");
@@ -1670,7 +1690,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 			return new double[] {control.x() + control.width() / 2.0, control.y() + control.height() / 2.0};
 		});
 		PointerProbe.move(context, swatch[0], swatch[1]);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		try {
 			List<PointerTarget> targets = context.computeOnClient(client -> {
@@ -1698,7 +1718,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 			double[] under = context.computeOnClient(client -> controlOutsideTheOverlay(screen(client)));
 			PointerProbe.expect(context, under[0], under[1], PointerShape.DEFAULT, "a settings control under the modal colour picker");
 		} finally {
-			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(2);
 		}
 		check(context.computeOnClient(client -> screen(client).overlay()) == null, "Esc closes the colour picker");
@@ -1977,7 +1997,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 					context.waitTicks(2);
 					if (state.equals("dragged")) {
 						// Held on the thumb, the pointer moved off it sideways onto the page's padding: still dragged.
-						context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+						context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 						context.waitTick();
 						int[] off = context.computeOnClient(client -> window(g[0] - 12, g[3] + g[4] / 2));
 						context.getInput().setCursorPos(off[0], off[1]);
@@ -1993,7 +2013,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 					java.awt.image.BufferedImage shot = com.k8bas.skyblockutility.ui.render.HairlineProbe.read(
 							context.takeScreenshot("t3.27-content-" + state + "-scale-" + s));
 					if (state.equals("dragged")) {
-						context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+						context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 						context.waitTick();
 					}
 					String problem = com.k8bas.skyblockutility.ui.widget.ScrollbarProbe.check(shot, "the content area's " + state + " scrollbar", s, g[0],
