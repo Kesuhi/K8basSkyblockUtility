@@ -34,6 +34,8 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.KeyEvent;
+import org.lwjgl.sdl.SDLKeycode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -515,6 +517,25 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
 			ConfigLayout.Rect box = screen(client).frame().search();
 			return new int[] {box.right() - ClearButton.SIZE / 2 - 2, box.y() + box.h() / 2};
 		});
+		// AC-P263-11 [C] (REQ-P263-10, R63): Ctrl+F follows the keyboard layout. Dvorak puts "f" on the physical Y key and "u" on
+		// the physical F key; the machine's layout is fixed, so the screen gets the key events SDL would send there.
+		context.runOnClient(client -> {
+			KeyEvent physicalF = new KeyEvent(InputConstants.KEY_F, SDLKeycode.SDLK_U, InputConstants.MOD_CONTROL);
+			screen(client).keyPressed(physicalF);
+			screen(client).keyReleased(physicalF);
+		});
+		context.waitTick();
+		check(context.computeOnClient(client -> screen(client).keyboardFocus() == null), "Ctrl on the physical F key, \"u\" on Dvorak, leaves the search box alone");
+		context.runOnClient(client -> {
+			KeyEvent physicalY = new KeyEvent(InputConstants.KEY_Y, SDLKeycode.SDLK_F, InputConstants.MOD_CONTROL);
+			screen(client).keyPressed(physicalY);
+			screen(client).keyReleased(physicalY);
+		});
+		context.waitTick();
+		check(context.computeOnClient(client -> screen(client).keyboardFocus() == screen(client).search()), "Ctrl on the physical Y key, \"f\" on Dvorak, focuses the search box");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTick();
+		check(context.computeOnClient(client -> screen(client).keyboardFocus() == null), "Esc leaves the box again");
 		context.getInput().holdControl();
 		context.getInput().pressKey(InputConstants.KEY_F);
 		context.getInput().releaseControl();

@@ -13,6 +13,8 @@ All notable changes to K8bas Skyblock Utility are listed here. The format follow
 - Ported to Minecraft 26.3.
 - The minimum versions are now Fabric API 0.170.0 and Hypixel Mod API 1.0.3; the bundled Render Chest is 2.0.0.
 - Labels that show through blocks (waypoints, corpse spots) sort with name tags by distance, at most 10 blocks for a label, so a nearer name tag can cover them.
+- Ctrl+A, Ctrl+C, Ctrl+X and Ctrl+V in the mod's text fields and Ctrl+F in the settings follow your keyboard layout, as in Minecraft's own text fields.
+- A keybind set to F25 goes back to its default, since Minecraft 26.3 has no F25 key.
 
 ### Removed
 

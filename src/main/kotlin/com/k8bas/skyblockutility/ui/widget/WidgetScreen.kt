@@ -866,7 +866,8 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 			if (event.key() == InputConstants.KEY_ESCAPE) {
 				focus(null)
 			} else {
-				focused.key(event.key(), shortcutCtrl(event), shift(event))
+				// The shortcut letters by the layout, as in 26.3's own fields (R63).
+				focused.key(ShortcutKeys.of(event), shortcutCtrl(event), shift(event))
 			}
 			// Taken, so the game does not run the key's mapping or debug keys.
 			return true
@@ -889,7 +890,7 @@ abstract class WidgetScreen protected constructor(title: Component) : Screen(tit
 			if (event.key() == InputConstants.KEY_ESCAPE) {
 				closeOverlay(true)
 			} else {
-				open.key(event.key(), shortcutCtrl(event), shift(event))
+				open.key(ShortcutKeys.of(event), shortcutCtrl(event), shift(event))
 			}
 			// The screen never closes behind an overlay.
 			return true

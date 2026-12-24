@@ -44,6 +44,7 @@ import com.k8bas.skyblockutility.ui.widget.KeyMappingTarget;
 import com.k8bas.skyblockutility.ui.widget.KeybindButton;
 import com.k8bas.skyblockutility.ui.widget.Overlay;
 import com.k8bas.skyblockutility.ui.widget.SavesOnClose;
+import com.k8bas.skyblockutility.ui.widget.ShortcutKeys;
 import com.k8bas.skyblockutility.ui.widget.ScrollArea;
 import com.k8bas.skyblockutility.ui.widget.Slider;
 import com.k8bas.skyblockutility.ui.widget.SliderModel;
@@ -714,14 +715,14 @@ public final class ConfigScreen extends WidgetScreen implements SavesOnClose {
 	/**
 	 * Ctrl+F (Cmd+F on macOS) focuses the search box while nothing else has the keyboard (REQ-UI-08); not
 	 * AltGr+F, which types a character on some layouts, and not while a slider is held, so a search cannot
-	 * hide the control being dragged.
+	 * hide the control being dragged. The F is the layout's, as in 26.3's own shortcuts (R63).
 	 */
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		// On the screen's clock source, as in super, so the search box's caret starts on it too.
 		UiTime previous = UiClock.enter(getTime());
 		try {
-			if (event.key() == InputConstants.KEY_F && shortcutCtrl(event) && keyboardFocus() == null && overlay() == null && !pressHeld()) {
+			if (ShortcutKeys.of(event) == InputConstants.KEY_F && shortcutCtrl(event) && keyboardFocus() == null && overlay() == null && !pressHeld()) {
 				focus(search);
 				search.model().selectAll();
 				return true;

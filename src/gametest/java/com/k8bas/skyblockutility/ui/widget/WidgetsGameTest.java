@@ -11,6 +11,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import org.lwjgl.sdl.SDLKeycode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -616,6 +618,26 @@ public class WidgetsGameTest implements FabricClientGameTest {
 		LOGGER.info("text field: Ctrl+A selected \"{}\", after Backspace \"{}\"", selected, after);
 		check("hello world".equals(selected), "Ctrl+A selects all: " + selected);
 		check(after.isEmpty(), "Backspace deletes the selection: " + after);
+		// AC-P263-11 [C] (REQ-P263-10, R63): on AZERTY the physical Q key carries "a" and the physical A key "q". The machine's
+		// layout is fixed, so the screen gets the key events SDL would send there: Ctrl on the physical A selects nothing, Ctrl
+		// on the physical Q selects all, as in 26.3's own text fields.
+		context.getInput().typeChars("azerty");
+		context.waitTick();
+		context.runOnClient(client -> {
+			KeyEvent physicalAKey = new KeyEvent(InputConstants.KEY_A, SDLKeycode.SDLK_Q, InputConstants.MOD_CONTROL);
+			client.gui.screen().keyPressed(physicalAKey);
+			client.gui.screen().keyReleased(physicalAKey);
+		});
+		String physicalA = context.computeOnClient(client -> screen(client.gui.screen()).probeSelection());
+		context.runOnClient(client -> {
+			KeyEvent physicalQKey = new KeyEvent(InputConstants.KEY_Q, SDLKeycode.SDLK_A, InputConstants.MOD_CONTROL);
+			client.gui.screen().keyPressed(physicalQKey);
+			client.gui.screen().keyReleased(physicalQKey);
+		});
+		String physicalQ = context.computeOnClient(client -> screen(client.gui.screen()).probeSelection());
+		LOGGER.info("text field on AZERTY: Ctrl on the physical A selected \"{}\", on the physical Q \"{}\"", physicalA, physicalQ);
+		check(physicalA.isEmpty(), "Ctrl on the physical A key, \"q\" on AZERTY, selects nothing: \"" + physicalA + "\"");
+		check("azerty".equals(physicalQ), "Ctrl on the physical Q key, \"a\" on AZERTY, selects all: \"" + physicalQ + "\"");
 	}
 
 	/** AC-UI-05 [C]. */
